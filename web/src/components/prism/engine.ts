@@ -72,6 +72,14 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     gl.style.display = "none";
   }
 
+  // animation-loop state, declared early because layout and the pointer handlers can ask for a frame
+  let raf = 0;
+  let visible = true;
+  let ready = false;
+  const schedule = () => {
+    if (ready && !raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+  };
+
   /* ------------------------------------------------------------ layout -- */
   let W = 1;
   let H = 1;
@@ -87,7 +95,9 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     H = Math.max(1, r.height);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     mobile = W < 820;
-    ldpr = mobile ? Math.min(dpr, 1.5) : dpr;
+    // The light is blurred into a glow, so it doesn't need retina resolution. This canvas is re-uploaded
+    // to the GPU every frame, so its pixel count is the main cost of the hero: keep it at or below 1x.
+    ldpr = mobile ? Math.min(dpr, 0.75) : Math.min(dpr, 1);
     let S: number;
     let cx: number;
     let cy: number;
@@ -113,6 +123,7 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
       c.height = Math.max(1, Math.round(H * ldpr * fr[i]));
     });
     if (glass) glass.resize(W, H, dpr, S);
+    schedule();
   };
 
   let resizeTimer = 0;
@@ -146,6 +157,7 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     }
     lastMove = performance.now();
     hasPointer = true;
+    schedule();
   };
   const onPointerMove = (e: PointerEvent) => {
     if (e.isPrimary) setPointer(e.clientX, e.clientY);
@@ -372,8 +384,6 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
   };
 
   /* -------------------------------------------------------------- loop -- */
-  let raf = 0;
-  let visible = true;
   let prev = performance.now();
   const start = prev;
 
@@ -381,7 +391,8 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     raf = 0;
     const dt = Math.min((now - prev) / 1000, 0.1);
     prev = now;
-    const t = (now - start) / 1000;
+    // reduced motion: time stands still, so the motes and the idle orbit stop
+    const t = reduced.matches ? 0 : (now - start) / 1000;
 
     // mobile, or a desktop left idle for 6 s: a virtual pointer circles the centre
     const idle = mobile || !hasPointer || now - lastMove > 6000;
@@ -410,10 +421,11 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     drawLight(t);
     composite();
     if (glass) glass.render();
-    schedule();
-  };
-  const schedule = () => {
-    if (!raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
+    // reduced motion: draw only until the light has settled on the pointer, then stop
+    const settled =
+      Math.abs(aimTarget[0] - aim[0]) + Math.abs(aimTarget[1] - aim[1]) < 1e-3 &&
+      Math.abs(orbitTarget[0] - orbit[0]) + Math.abs(orbitTarget[1] - orbit[1]) < 1e-3;
+    if (!(reduced.matches && settled)) schedule();
   };
   const io = new IntersectionObserver((entries) => {
     visible = entries.some((e) => e.isIntersecting);
@@ -428,6 +440,8 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     schedule();
   };
   document.addEventListener("visibilitychange", onVis);
+  reduced.addEventListener("change", onVis);
+  ready = true;
   schedule();
 
   return () => {
@@ -436,6 +450,7 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     ro.disconnect();
     io.disconnect();
     document.removeEventListener("visibilitychange", onVis);
+    reduced.removeEventListener("change", onVis);
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerdown", onPointerDown);
     window.removeEventListener("touchmove", onTouchMove);

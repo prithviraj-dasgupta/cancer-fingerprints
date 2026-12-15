@@ -113,6 +113,19 @@ body {
 .hero #fx {
   mix-blend-mode: screen;
 }
+/* a dark wash under the copy column, so small text stays readable when the rainbow sweeps across it */
+.hero .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(21, 21, 23, 0.72) 0%, rgba(21, 21, 23, 0.5) 30%, rgba(21, 21, 23, 0) 48%);
+}
+@media (max-width: 819px) {
+  .hero .stage::after {
+    background: linear-gradient(180deg, rgba(21, 21, 23, 0.6) 0%, rgba(21, 21, 23, 0.45) 45%, rgba(21, 21, 23, 0) 62%);
+  }
+}
 
 .hero .nav {
   position: relative;
