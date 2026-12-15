@@ -39,3 +39,29 @@ jobs:
 
       - name: Tests (no network, no genome reference)
         run: uv run pytest -m "not network"
+
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Install
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Tests (browser summary must match the Python report)
+        run: npm test
+
+      - name: Build
+        run: npm run build

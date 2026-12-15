@@ -217,8 +217,9 @@ To profile and fit a single MAF with the command-line tool, use `fingerprints pr
 
 In the app, tick "Use the bundled synthetic example" to try it without any data, or upload a MAF
 with a `CONTEXT` column (GDC masked somatic MAFs have one) and choose lung, melanoma or colorectal.
-There is no hosted version: COSMIC's terms do not allow COSMIC data on a free-to-access platform,
-and permission would have to be requested from COSMIC first (D1). To try the app without
+The public web app in [`web/`](web/) is a read-only gallery of precomputed TCGA results with no
+COSMIC data in it (D10). Uploading your own MAF is not hosted: COSMIC's terms do not allow COSMIC
+data on a free-to-access platform, and permission would have to be requested from COSMIC first (D1). To try the app without
 installing anything, click **Open in GitHub Codespaces** at the top. It builds your own private
 Codespace, installs the app, copies the COSMIC file from SigProfilerAssignment into that
 environment exactly as a local install does, and opens the app on port 8501 after about five
