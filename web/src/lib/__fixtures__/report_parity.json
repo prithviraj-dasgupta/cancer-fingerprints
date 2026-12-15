@@ -1,0 +1,822 @@
+[
+ {
+  "f": {
+   "SBS1": 0.0148,
+   "SBS2": 0.2484,
+   "SBS4": 0.0204,
+   "SBS5": 0.5118,
+   "SBS13": 0.2046
+  },
+  "n": 123,
+  "cos": 0.864,
+  "headline": "Most consistent with: ~55% background / ageing-related processes (partly unknown cause), ~45% APOBEC enzyme activity, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.5266000000000001,
+   "apobec": 0.453,
+   "tobacco": 0.0204
+  },
+  "unknown": 0.5118,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS2": 0.0343,
+   "SBS4": 0.494,
+   "SBS5": 0.391,
+   "SBS13": 0.0143,
+   "SBS18": 0.0664
+  },
+  "n": 354,
+  "cos": 0.915,
+  "headline": "Most consistent with: ~50% tobacco smoking, ~40% background / ageing-related processes (partly unknown cause), ~5% oxidative (reactive oxygen) DNA damage, proposed, other small contributions (each under 5%)",
+  "groups": {
+   "tobacco": 0.494,
+   "background": 0.391,
+   "ros": 0.0664,
+   "apobec": 0.0486
+  },
+  "unknown": 0.391,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0065,
+   "SBS2": 0.3105,
+   "SBS4": 0.1196,
+   "SBS5": 0.2,
+   "SBS13": 0.3462,
+   "SBS18": 0.0172
+  },
+  "n": 817,
+  "cos": 0.992,
+  "headline": "Most consistent with: ~65% APOBEC enzyme activity, ~20% background / ageing-related processes (partly unknown cause), ~10% tobacco smoking, other small contributions (each under 5%)",
+  "groups": {
+   "apobec": 0.6567000000000001,
+   "background": 0.20650000000000002,
+   "tobacco": 0.11960000000000001,
+   "ros": 0.017200000000000003
+  },
+  "unknown": 0.19999999999999996,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0158,
+   "SBS2": 0.0354,
+   "SBS4": 0.6306,
+   "SBS5": 0.3075,
+   "SBS13": 0.0108
+  },
+  "n": 89,
+  "cos": 0.739,
+  "headline": "Most consistent with: ~65% tobacco smoking, ~30% background / ageing-related processes (partly unknown cause), other small contributions (each under 5%)",
+  "groups": {
+   "tobacco": 0.6305369463053695,
+   "background": 0.32326767323267674,
+   "apobec": 0.0461953804619538
+  },
+  "unknown": 0.30746925307469253,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS1": 0.0312,
+   "SBS2": 0.0886,
+   "SBS4": 0.6665,
+   "SBS5": 0.1021,
+   "SBS13": 0.036,
+   "SBS18": 0.0755
+  },
+  "n": 281,
+  "cos": 0.946,
+  "headline": "Most consistent with: ~65% tobacco smoking, ~15% background / ageing-related processes (partly unknown cause), ~10% APOBEC enzyme activity, ~10% oxidative (reactive oxygen) DNA damage, proposed",
+  "groups": {
+   "tobacco": 0.6665666566656666,
+   "background": 0.13331333133313333,
+   "apobec": 0.12461246124612461,
+   "ros": 0.07550755075507552
+  },
+  "unknown": 0.1021102110211021,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.021,
+   "SBS2": 0.0376,
+   "SBS4": 0.5809,
+   "SBS5": 0.251,
+   "SBS13": 0.0372,
+   "SBS18": 0.0723
+  },
+  "n": 381,
+  "cos": 0.943,
+  "headline": "Most consistent with: ~60% tobacco smoking, ~25% background / ageing-related processes (partly unknown cause), ~5% APOBEC enzyme activity, ~5% oxidative (reactive oxygen) DNA damage, proposed",
+  "groups": {
+   "tobacco": 0.5809,
+   "background": 0.272,
+   "apobec": 0.0748,
+   "ros": 0.0723
+  },
+  "unknown": 0.251,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS2": 0.1937,
+   "SBS4": 0.4018,
+   "SBS5": 0.3846,
+   "SBS13": 0.0061,
+   "SBS18": 0.0137
+  },
+  "n": 780,
+  "cos": 0.788,
+  "headline": "Most consistent with: ~40% tobacco smoking, ~40% background / ageing-related processes (partly unknown cause), ~20% APOBEC enzyme activity, other small contributions (each under 5%)",
+  "groups": {
+   "tobacco": 0.4018401840184018,
+   "background": 0.3846384638463846,
+   "apobec": 0.19981998199819984,
+   "ros": 0.013701370137013702
+  },
+  "unknown": 0.3846384638463846,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS1": 0.0957,
+   "SBS2": 0.0248,
+   "SBS4": 0.4957,
+   "SBS5": 0.2219,
+   "SBS13": 0.0396,
+   "SBS18": 0.1223
+  },
+  "n": 238,
+  "cos": 0.921,
+  "headline": "Most consistent with: ~50% tobacco smoking, ~30% background / ageing-related processes (partly unknown cause), ~10% oxidative (reactive oxygen) DNA damage, proposed, ~5% APOBEC enzyme activity",
+  "groups": {
+   "tobacco": 0.49570000000000003,
+   "background": 0.3176,
+   "ros": 0.12230000000000002,
+   "apobec": 0.06440000000000001
+  },
+  "unknown": 0.22190000000000001,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.1933,
+   "SBS2": 0.0626,
+   "SBS4": 0.3923,
+   "SBS5": 0.3404,
+   "SBS13": 0.0115
+  },
+  "n": 97,
+  "cos": 0.841,
+  "headline": "Most consistent with: ~55% background / ageing-related processes (partly unknown cause), ~40% tobacco smoking, ~5% APOBEC enzyme activity",
+  "groups": {
+   "background": 0.5336466353364664,
+   "tobacco": 0.3922607739226078,
+   "apobec": 0.07409259074092592
+  },
+  "unknown": 0.3403659634036596,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS1": 0.0177,
+   "SBS2": 0.1585,
+   "SBS4": 0.4854,
+   "SBS5": 0.2439,
+   "SBS13": 0.0945
+  },
+  "n": 262,
+  "cos": 0.936,
+  "headline": "Most consistent with: ~50% tobacco smoking, ~25% background / ageing-related processes (partly unknown cause), ~25% APOBEC enzyme activity",
+  "groups": {
+   "tobacco": 0.4854,
+   "background": 0.2616,
+   "apobec": 0.253
+  },
+  "unknown": 0.2439,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS2": 0.0685,
+   "SBS4": 0.3522,
+   "SBS5": 0.3829,
+   "SBS13": 0.1652,
+   "SBS18": 0.0312
+  },
+  "n": 383,
+  "cos": 0.926,
+  "headline": "Most consistent with: ~40% background / ageing-related processes (partly unknown cause), ~35% tobacco smoking, ~25% APOBEC enzyme activity, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.3829,
+   "tobacco": 0.3522,
+   "apobec": 0.23370000000000002,
+   "ros": 0.0312
+  },
+  "unknown": 0.3829,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.1068,
+   "SBS2": 0.2282,
+   "SBS4": 0.0676,
+   "SBS5": 0.0929,
+   "SBS13": 0.5045
+  },
+  "n": 99,
+  "cos": 0.949,
+  "headline": "Most consistent with: ~75% APOBEC enzyme activity, ~20% background / ageing-related processes (partly unknown cause), ~5% tobacco smoking",
+  "groups": {
+   "apobec": 0.7327,
+   "background": 0.1997,
+   "tobacco": 0.0676
+  },
+  "unknown": 0.09290000000000001,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS2": 0.0396,
+   "SBS4": 0.2983,
+   "SBS5": 0.4291,
+   "SBS13": 0.094,
+   "SBS18": 0.139
+  },
+  "n": 203,
+  "cos": 0.86,
+  "headline": "Most consistent with: ~45% background / ageing-related processes (partly unknown cause), ~30% tobacco smoking, ~15% oxidative (reactive oxygen) DNA damage, proposed, ~15% APOBEC enzyme activity",
+  "groups": {
+   "background": 0.4291,
+   "tobacco": 0.2983,
+   "ros": 0.139,
+   "apobec": 0.1336
+  },
+  "unknown": 0.4291,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS2": 0.0365,
+   "SBS4": 0.5023,
+   "SBS5": 0.3933,
+   "SBS13": 0.0358,
+   "SBS18": 0.0321
+  },
+  "n": 240,
+  "cos": 0.903,
+  "headline": "Most consistent with: ~50% tobacco smoking, ~40% background / ageing-related processes (partly unknown cause), ~5% APOBEC enzyme activity, other small contributions (each under 5%)",
+  "groups": {
+   "tobacco": 0.5023,
+   "background": 0.3933,
+   "apobec": 0.0723,
+   "ros": 0.0321
+  },
+  "unknown": 0.3933,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0091,
+   "SBS2": 0.0665,
+   "SBS4": 0.1904,
+   "SBS5": 0.6518,
+   "SBS13": 0.0822
+  },
+  "n": 288,
+  "cos": 0.845,
+  "headline": "Most consistent with: ~65% background / ageing-related processes (partly unknown cause), ~20% tobacco smoking, ~15% APOBEC enzyme activity",
+  "groups": {
+   "background": 0.6609,
+   "tobacco": 0.1904,
+   "apobec": 0.1487
+  },
+  "unknown": 0.6518,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS2": 0.0386,
+   "SBS4": 0.4399,
+   "SBS5": 0.3869,
+   "SBS13": 0.031,
+   "SBS18": 0.1036
+  },
+  "n": 258,
+  "cos": 0.875,
+  "headline": "Most consistent with: ~45% tobacco smoking, ~40% background / ageing-related processes (partly unknown cause), ~10% oxidative (reactive oxygen) DNA damage, proposed, ~5% APOBEC enzyme activity",
+  "groups": {
+   "tobacco": 0.4399,
+   "background": 0.3869,
+   "ros": 0.1036,
+   "apobec": 0.0696
+  },
+  "unknown": 0.3869,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS4": 0.4909,
+   "SBS5": 0.482,
+   "SBS13": 0.0271
+  },
+  "n": 362,
+  "cos": 0.926,
+  "headline": "Most consistent with: ~50% tobacco smoking, ~50% background / ageing-related processes (partly unknown cause), other small contributions (each under 5%)",
+  "groups": {
+   "tobacco": 0.4909,
+   "background": 0.482,
+   "apobec": 0.0271
+  },
+  "unknown": 0.482,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0416,
+   "SBS2": 0.0915,
+   "SBS4": 0.1629,
+   "SBS5": 0.5245,
+   "SBS13": 0.1795
+  },
+  "n": 230,
+  "cos": 0.944,
+  "headline": "Most consistent with: ~55% background / ageing-related processes (partly unknown cause), ~25% APOBEC enzyme activity, ~15% tobacco smoking",
+  "groups": {
+   "background": 0.5660999999999999,
+   "apobec": 0.271,
+   "tobacco": 0.1629
+  },
+  "unknown": 0.5245,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0662,
+   "SBS2": 0.0614,
+   "SBS4": 0.2389,
+   "SBS5": 0.4175,
+   "SBS13": 0.047,
+   "SBS18": 0.1691
+  },
+  "n": 155,
+  "cos": 0.873,
+  "headline": "Most consistent with: ~50% background / ageing-related processes (partly unknown cause), ~25% tobacco smoking, ~15% oxidative (reactive oxygen) DNA damage, proposed, ~10% APOBEC enzyme activity",
+  "groups": {
+   "background": 0.48365163483651635,
+   "tobacco": 0.23887611238876114,
+   "ros": 0.1690830916908309,
+   "apobec": 0.10838916108389161
+  },
+  "unknown": 0.41745825417458254,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS1": 0.0461,
+   "SBS2": 0.0265,
+   "SBS4": 0.2826,
+   "SBS5": 0.6151,
+   "SBS13": 0.0297
+  },
+  "n": 175,
+  "cos": 0.829,
+  "headline": "Most consistent with: ~65% background / ageing-related processes (partly unknown cause), ~30% tobacco smoking, ~5% APOBEC enzyme activity",
+  "groups": {
+   "background": 0.6612,
+   "tobacco": 0.2826,
+   "apobec": 0.05619999999999999
+  },
+  "unknown": 0.6151000000000001,
+  "lowConfidence": true
+ },
+ {
+  "f": {
+   "SBS1": 0.0251,
+   "SBS2": 0.1506,
+   "SBS4": 0.2563,
+   "SBS5": 0.3132,
+   "SBS13": 0.2548
+  },
+  "n": 296,
+  "cos": 0.949,
+  "headline": "Most consistent with: ~40% APOBEC enzyme activity, ~35% background / ageing-related processes (partly unknown cause), ~25% tobacco smoking",
+  "groups": {
+   "apobec": 0.40540000000000004,
+   "background": 0.3383,
+   "tobacco": 0.2563
+  },
+  "unknown": 0.3132,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS7a": 0.662,
+   "SBS7b": 0.293,
+   "SBS7c": 0.0151,
+   "SBS7d": 0.03,
+   "SBS38": 0.0
+  },
+  "n": 2677,
+  "cos": 0.994,
+  "headline": "Most consistent with: ~100% UV light",
+  "groups": {
+   "uv": 1.0
+  },
+  "unknown": 0.0,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0096,
+   "SBS5": 0.1453,
+   "SBS7a": 0.4583,
+   "SBS7b": 0.3657,
+   "SBS7c": 0.0021,
+   "SBS7d": 0.0179,
+   "SBS38": 0.0011
+  },
+  "n": 677,
+  "cos": 0.996,
+  "headline": "Most consistent with: ~85% UV light, ~15% background / ageing-related processes (partly unknown cause)",
+  "groups": {
+   "uv": 0.8451,
+   "background": 0.1549
+  },
+  "unknown": 0.1453,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS5": 0.0627,
+   "SBS7a": 0.6609,
+   "SBS7b": 0.2311,
+   "SBS7c": 0.0178,
+   "SBS7d": 0.0275
+  },
+  "n": 2112,
+  "cos": 0.996,
+  "headline": "Most consistent with: ~95% UV light, ~5% background / ageing-related processes (partly unknown cause)",
+  "groups": {
+   "uv": 0.9373,
+   "background": 0.0627
+  },
+  "unknown": 0.0627,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS5": 0.0679,
+   "SBS7a": 0.6248,
+   "SBS7b": 0.2693,
+   "SBS7d": 0.0364,
+   "SBS38": 0.0017
+  },
+  "n": 759,
+  "cos": 0.995,
+  "headline": "Most consistent with: ~95% UV light, ~5% background / ageing-related processes (partly unknown cause)",
+  "groups": {
+   "uv": 0.9321067893210679,
+   "background": 0.06789321067893211
+  },
+  "unknown": 0.06789321067893211,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.0005,
+   "SBS5": 0.1661,
+   "SBS7a": 0.4605,
+   "SBS7b": 0.3187,
+   "SBS7c": 0.0125,
+   "SBS7d": 0.0257,
+   "SBS38": 0.016
+  },
+  "n": 672,
+  "cos": 0.994,
+  "headline": "Most consistent with: ~85% UV light, ~15% background / ageing-related processes (partly unknown cause)",
+  "groups": {
+   "uv": 0.8334,
+   "background": 0.1666
+  },
+  "unknown": 0.1661,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS5": 0.0005,
+   "SBS7a": 0.5395,
+   "SBS7b": 0.4142,
+   "SBS7c": 0.0143,
+   "SBS7d": 0.0312,
+   "SBS38": 0.0004
+  },
+  "n": 1389,
+  "cos": 0.985,
+  "headline": "Most consistent with: ~100% UV light, other small contributions (each under 5%)",
+  "groups": {
+   "uv": 0.9995000499950005,
+   "background": 0.0004999500049995
+  },
+  "unknown": 0.0004999500049995,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.05,
+   "SBS5": 0.4419,
+   "SBS7a": 0.3183,
+   "SBS7b": 0.1382,
+   "SBS7d": 0.0467,
+   "SBS38": 0.0049
+  },
+  "n": 84,
+  "cos": 0.933,
+  "headline": "Most consistent with: ~50% UV light, ~50% background / ageing-related processes (partly unknown cause)",
+  "groups": {
+   "uv": 0.5081,
+   "background": 0.4919
+  },
+  "unknown": 0.4419,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS5": 0.1068,
+   "SBS7a": 0.5481,
+   "SBS7b": 0.2696,
+   "SBS7d": 0.0755
+  },
+  "n": 177,
+  "cos": 0.962,
+  "headline": "Most consistent with: ~90% UV light, ~10% background / ageing-related processes (partly unknown cause)",
+  "groups": {
+   "uv": 0.8932,
+   "background": 0.1068
+  },
+  "unknown": 0.1068,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS7a": 0.4526,
+   "SBS7b": 0.4178,
+   "SBS7d": 0.0492,
+   "SBS38": 0.0804
+  },
+  "n": 186,
+  "cos": 0.965,
+  "headline": "Most consistent with: ~100% UV light",
+  "groups": {
+   "uv": 1.0
+  },
+  "unknown": 0.0,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.6975,
+   "SBS5": 0.065,
+   "SBS44": 0.0378,
+   "SBS6": 0.0888,
+   "SBS14": 0.0032,
+   "SBS20": 0.0719,
+   "SBS10b": 0.0358
+  },
+  "n": 1178,
+  "cos": 0.999,
+  "headline": "Most consistent with: ~75% background / ageing-related processes (partly unknown cause), ~20% DNA mismatch-repair defect, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.7625,
+   "mmr": 0.20170000000000002,
+   "pole": 0.0358
+  },
+  "unknown": 0.065,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.3645,
+   "SBS5": 0.324,
+   "SBS40a": 0.0752,
+   "SBS6": 0.1414,
+   "SBS18": 0.0948
+  },
+  "n": 140,
+  "cos": 0.981,
+  "headline": "Most consistent with: ~75% background / ageing-related processes (partly unknown cause), ~15% DNA mismatch-repair defect, ~10% oxidative (reactive oxygen) DNA damage, proposed",
+  "groups": {
+   "background": 0.7637763776377637,
+   "mmr": 0.1414141414141414,
+   "ros": 0.0948094809480948
+  },
+  "unknown": 0.39923992399239927,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.2067,
+   "SBS5": 0.041,
+   "SBS40a": 0.1103,
+   "SBS44": 0.264,
+   "SBS6": 0.0146,
+   "SBS15": 0.071,
+   "SBS26": 0.1126,
+   "SBS14": 0.0807,
+   "SBS20": 0.0836,
+   "SBS10b": 0.0117,
+   "SBS28": 0.0037
+  },
+  "n": 1436,
+  "cos": 0.992,
+  "headline": "Most consistent with: ~65% DNA mismatch-repair defect, ~35% background / ageing-related processes (partly unknown cause), other small contributions (each under 5%)",
+  "groups": {
+   "mmr": 0.6265626562656266,
+   "background": 0.358035803580358,
+   "pole": 0.011701170117011701,
+   "unknown_other": 0.0037003700370037006
+  },
+  "unknown": 0.15501550155015498,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.313,
+   "SBS5": 0.4095,
+   "SBS40a": 0.0998,
+   "SBS14": 0.0113,
+   "SBS10b": 0.0611,
+   "SBS28": 0.0006,
+   "SBS18": 0.1046
+  },
+  "n": 101,
+  "cos": 0.913,
+  "headline": "Most consistent with: ~80% background / ageing-related processes (partly unknown cause), ~10% oxidative (reactive oxygen) DNA damage, proposed, ~5% DNA polymerase epsilon proofreading defect, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.8223822382238225,
+   "ros": 0.10461046104610462,
+   "pole": 0.06110611061106112,
+   "mmr": 0.011301130113011301,
+   "unknown_other": 0.0006000600060006001
+  },
+  "unknown": 0.5099509950995099,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.3653,
+   "SBS5": 0.2754,
+   "SBS6": 0.1051,
+   "SBS26": 0.0288,
+   "SBS14": 0.0331,
+   "SBS10a": 0.0182,
+   "SBS10b": 0.0769,
+   "SBS18": 0.0971
+  },
+  "n": 114,
+  "cos": 0.972,
+  "headline": "Most consistent with: ~65% background / ageing-related processes (partly unknown cause), ~15% DNA mismatch-repair defect, ~10% oxidative (reactive oxygen) DNA damage, proposed, ~10% DNA polymerase epsilon proofreading defect",
+  "groups": {
+   "background": 0.6407640764076408,
+   "mmr": 0.16701670167016702,
+   "ros": 0.09710971097109712,
+   "pole": 0.0951095109510951
+  },
+  "unknown": 0.2754275427542754,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.3255,
+   "SBS40a": 0.4736,
+   "SBS15": 0.0357,
+   "SBS26": 0.0473,
+   "SBS10b": 0.118
+  },
+  "n": 181,
+  "cos": 0.957,
+  "headline": "Most consistent with: ~80% background / ageing-related processes (partly unknown cause), ~10% DNA polymerase epsilon proofreading defect, ~10% DNA mismatch-repair defect",
+  "groups": {
+   "background": 0.799020097990201,
+   "pole": 0.11798820117988201,
+   "mmr": 0.08299170082991701
+  },
+  "unknown": 0.4735526447355265,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.426,
+   "SBS5": 0.3864,
+   "SBS14": 0.0013,
+   "SBS10a": 0.0049,
+   "SBS18": 0.1814
+  },
+  "n": 79,
+  "cos": 0.963,
+  "headline": "Most consistent with: ~80% background / ageing-related processes (partly unknown cause), ~20% oxidative (reactive oxygen) DNA damage, proposed, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.8124,
+   "ros": 0.1814,
+   "pole": 0.0049,
+   "mmr": 0.0013
+  },
+  "unknown": 0.3864,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.4442,
+   "SBS40a": 0.3638,
+   "SBS15": 0.0165,
+   "SBS26": 0.0657,
+   "SBS10b": 0.0383,
+   "SBS28": 0.0286,
+   "SBS18": 0.043
+  },
+  "n": 115,
+  "cos": 0.957,
+  "headline": "Most consistent with: ~80% background / ageing-related processes (partly unknown cause), ~10% DNA mismatch-repair defect, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.8079192080791919,
+   "mmr": 0.08219178082191779,
+   "ros": 0.04299570042995699,
+   "pole": 0.0382961703829617,
+   "unknown_other": 0.028597140285971396
+  },
+  "unknown": 0.39236076392360764,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.1301,
+   "SBS5": 0.239,
+   "SBS6": 0.115,
+   "SBS15": 0.1686,
+   "SBS26": 0.0863,
+   "SBS10a": 0.0296,
+   "SBS10b": 0.0784,
+   "SBS28": 0.0249,
+   "SBS18": 0.1282
+  },
+  "n": 86,
+  "cos": 0.922,
+  "headline": "Most consistent with: ~35% DNA mismatch-repair defect, ~35% background / ageing-related processes (partly unknown cause), ~15% oxidative (reactive oxygen) DNA damage, proposed, ~10% DNA polymerase epsilon proofreading defect, other small contributions (each under 5%)",
+  "groups": {
+   "mmr": 0.3698630136986301,
+   "background": 0.3690630936906309,
+   "ros": 0.12818718128187181,
+   "pole": 0.10798920107989202,
+   "unknown_other": 0.024897510248975102
+  },
+  "unknown": 0.26387361263873604,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.2374,
+   "SBS5": 0.3272,
+   "SBS40a": 0.0287,
+   "SBS6": 0.2877,
+   "SBS10a": 0.0025,
+   "SBS10b": 0.0113,
+   "SBS28": 0.02,
+   "SBS18": 0.0851
+  },
+  "n": 60,
+  "cos": 0.944,
+  "headline": "Most consistent with: ~60% background / ageing-related processes (partly unknown cause), ~30% DNA mismatch-repair defect, ~10% oxidative (reactive oxygen) DNA damage, proposed, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.5933593359335935,
+   "mmr": 0.2877287728772878,
+   "ros": 0.08510851085108512,
+   "unknown_other": 0.020002000200020006,
+   "pole": 0.013801380138013802
+  },
+  "unknown": 0.37593759375937597,
+  "lowConfidence": false
+ },
+ {
+  "f": {
+   "SBS1": 0.4044,
+   "SBS40a": 0.377,
+   "SBS26": 0.059,
+   "SBS10b": 0.1124,
+   "SBS18": 0.0472
+  },
+  "n": 75,
+  "cos": 0.927,
+  "headline": "Most consistent with: ~80% background / ageing-related processes (partly unknown cause), ~10% DNA polymerase epsilon proofreading defect, ~5% DNA mismatch-repair defect, other small contributions (each under 5%)",
+  "groups": {
+   "background": 0.7814000000000001,
+   "pole": 0.11240000000000001,
+   "mmr": 0.059000000000000004,
+   "ros": 0.047200000000000006
+  },
+  "unknown": 0.377,
+  "lowConfidence": false
+ }
+]

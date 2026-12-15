@@ -259,3 +259,31 @@ pre-specified primary analysis or number changes.
   and the van Elteren stratified test for the pooled lung model.
 - *Where:* `src/fingerprints/validate.py`, `scripts/run_validation.py`,
   `results/validation_summary.md`, `results/tables/validation_*.tsv`.
+
+## 2026-12-14: Public web app
+
+### D10. Gallery-only public web app (decided by Prithviraj)
+- A public web app (`web/`, Next.js) is allowed under D1 only because it contains **no COSMIC
+  data**: it shows precomputed results for TCGA tumours (the same exposure tables already published
+  in `results/tables/`) and the 96-channel counts from open-access TCGA MAFs.
+- **Uploading your own tumour is not offered online.** That would need the COSMIC matrix in the
+  browser. It stays in the local Streamlit app and the Codespace until COSMIC gives written
+  permission.
+- Plain-English wording follows D1/D7: "consistent with", never "caused by"; framed as education
+  and research, not a tool for patients to read their own results.
+- Browser and Python are kept in step by `web/src/lib/summary.test.ts` (parity fixtures made by
+  `web/scripts/export_gallery.py` from `fingerprints.explain`).
+- *Where:* `web/`, `.github/workflows/ci.yml` (job `web`).
+
+### D11. Dark "prism" look for the web app (decided by Prithviraj, 2026-12-15)
+- The web app gets a full-screen dark hero: a real-time 3D glass prism (three.js) splitting a white
+  beam into a rainbow, steered by the mouse. It is a picture of what the method does: one mutation
+  profile split into the processes that likely made it. It is decoration and carries no data.
+- The rest of the app uses the same dark tokens and fonts (Geist, Newsreader). Chart colours were
+  lightened for a dark background; the six substitution colours keep their usual order.
+- The hero's example lines quote only numbers from the validation results (D7), with the same
+  hedged wording, and the "education and research only" line stays above the fold.
+- The glass and interaction are modelled on vercel-labs/vgpu's prism background (MIT, Copyright (c)
+  Vercel, Inc.), credited in `web/src/components/prism/`. Without WebGL2 the page falls back to a
+  2D light drawing; with reduced motion it does not animate on its own.
+- *Where:* `web/src/components/PrismHero.tsx`, `web/src/components/prism/`.
