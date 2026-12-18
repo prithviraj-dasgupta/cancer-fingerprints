@@ -21,8 +21,8 @@ interface Options {
 const PALETTE = buildPalette();
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
-/** Overall strength of the coloured bands. Below 1 keeps them soft enough to read text over (the class colours are less saturated than a real spectrum, so this sits a little higher). */
-const BAND = 0.52;
+/** Overall strength of the coloured bands. Well below 1 keeps them soft enough to read text over. */
+const BAND = 0.34;
 
 interface Mote {
   u: number;
@@ -97,7 +97,7 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     mobile = W < 820;
     // The light is blurred into a glow, so it doesn't need retina resolution. This canvas is re-uploaded
     // to the GPU every frame, so its pixel count is the main cost of the hero: keep it at or below 1x.
-    ldpr = mobile ? Math.min(dpr, 0.75) : Math.min(dpr, 1);
+    ldpr = Math.min(dpr, 1);
     let S: number;
     let cx: number;
     let cy: number;
@@ -173,6 +173,29 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
       orbitTarget[1] = 0;
     }
   };
+  // Tilting a phone steers the light. Angles are measured from how the phone was held at the first reading.
+  let tiltBase: [number, number] | null = null;
+  const clamp = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo), hi);
+  const onOrient = (e: DeviceOrientationEvent) => {
+    if (e.beta === null || e.gamma === null || reduced.matches) return;
+    const angle = (screen.orientation?.angle ?? 0) % 180;
+    // in landscape the phone's left-right axis is beta, not gamma
+    const lr = angle === 0 ? e.gamma : (screen.orientation?.angle === 90 ? 1 : -1) * e.beta;
+    const fb = angle === 0 ? e.beta : (screen.orientation?.angle === 90 ? -1 : 1) * e.gamma;
+    if (!tiltBase) tiltBase = [lr, fb];
+    const x = clamp((lr - tiltBase[0]) / 35, -1, 1);
+    const y = clamp((fb - tiltBase[1]) / 35, -1, 1);
+    aimTarget[1] = 0.5 + 0.45 * x;
+    aimTarget[0] = 0.5 + 0.45 * y;
+    orbitTarget[0] = x;
+    orbitTarget[1] = y;
+    lastMove = performance.now();
+    hasPointer = true;
+    tilting = true;
+    schedule();
+  };
+  let tilting = false;
+  window.addEventListener("deviceorientation", onOrient, { passive: true });
   window.addEventListener("pointermove", onPointerMove, { passive: true });
   window.addEventListener("pointerdown", onPointerDown, { passive: true });
   window.addEventListener("touchmove", onTouchMove, { passive: true });
@@ -300,7 +323,8 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
         const p = scr[i];
         if (!s || !p) continue;
         const w = PALETTE[i];
-        const alpha = w.weight * s.e * 2.2;
+        // outside the glass the bands carry the colour; strong thin lines there shimmer against each other
+        const alpha = w.weight * s.e * (s.inside ? 2.2 : 0.7);
         lctx.strokeStyle = s.exit ? fadeGradient(p[0], p[1], w.core, alpha) : rgba(w.core, alpha);
         lctx.lineWidth = (s.inside ? 4 : 3.4) * k;
         lctx.beginPath();
@@ -394,8 +418,9 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     // reduced motion: time stands still, so the motes and the idle orbit stop
     const t = reduced.matches ? 0 : (now - start) / 1000;
 
-    // mobile, or a desktop left idle for 6 s: a virtual pointer circles the centre
-    const idle = mobile || !hasPointer || now - lastMove > 6000;
+
+    // nobody steering (no pointer, touch or tilt for a while): a virtual pointer circles the centre
+    const idle = !hasPointer || now - lastMove > (tilting ? 1500 : 6000);
     if (idle && !reduced.matches) {
       const a = (t / 18) * TAU;
       aimTarget[0] = 0.5 + 0.34 * Math.sin(a);
@@ -452,6 +477,7 @@ export async function startPrism({ stage, gl, fx, copy }: Options): Promise<() =
     document.removeEventListener("visibilitychange", onVis);
     reduced.removeEventListener("change", onVis);
     window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("deviceorientation", onOrient);
     window.removeEventListener("pointerdown", onPointerDown);
     window.removeEventListener("touchmove", onTouchMove);
     document.documentElement.removeEventListener("mouseleave", onLeave);

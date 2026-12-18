@@ -30,6 +30,27 @@ export default function PrismHero({ tabs, repo }: { tabs: HeroTab[]; repo: strin
   const [swap, setSwap] = useState(false);
   const [done, setDone] = useState(false);
   const [menu, setMenu] = useState(false);
+  // iPhones only send tilt readings after the visitor taps to allow it; other phones send them straight away
+  const [askTilt, setAskTilt] = useState(false);
+
+  useEffect(() => {
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // a client-only capability check, so it has to run after hydration
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (touch && !reduced && typeof DOE?.requestPermission === "function") setAskTilt(true);
+  }, []);
+
+  const allowTilt = async () => {
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    try {
+      await DOE.requestPermission?.();
+    } catch {
+      /* declined or unavailable: touch still works */
+    }
+    setAskTilt(false);
+  };
 
   useEffect(() => {
     let stop: (() => void) | undefined;
@@ -191,6 +212,11 @@ export default function PrismHero({ tabs, repo }: { tabs: HeroTab[]; repo: strin
           </button>
         </div>
         <p className="note rise">Education and research only. Not a medical test.</p>
+        {askTilt && (
+          <button className="tilt-btn" onClick={allowTilt}>
+            Tilt your phone to steer the light
+          </button>
+        )}
         <p className="key rise">
           <span className="key-swatches" aria-hidden="true">
             {SUB_ORDER.map((c) => (
