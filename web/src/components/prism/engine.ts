@@ -21,8 +21,8 @@ interface Options {
 const PALETTE = buildPalette();
 const TAU = Math.PI * 2;
 const DEG = Math.PI / 180;
-/** Overall strength of the coloured bands. Below 1 keeps the rainbow soft enough to read text over. */
-const BAND = 0.42;
+/** Overall strength of the coloured bands. Below 1 keeps them soft enough to read text over (the class colours are less saturated than a real spectrum, so this sits a little higher). */
+const BAND = 0.52;
 
 interface Mote {
   u: number;

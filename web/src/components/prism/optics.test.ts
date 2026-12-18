@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildPalette, cauchy, fresnel, incidenceFor, lampFor, layoutTriangle, trace } from "./optics";
+import { SUB_COLOURS, SUB_ORDER } from "../../lib/palette";
+import { buildPalette, cauchy, classOf, fresnel, incidenceFor, lampFor, layoutTriangle, trace } from "./optics";
 
 describe("prism optics", () => {
   const tri = layoutTriangle(500, 400, 300);
@@ -23,6 +24,16 @@ describe("prism optics", () => {
     const sum = [0, 0, 0];
     for (const w of pal) for (let k = 0; k < 3; k++) sum[k] += w.core[k] * w.weight;
     for (const s of sum) expect(s).toBeCloseTo(1, 9);
+  });
+
+  it("paints the rainbow as the six substitution classes, in chart order and colours", () => {
+    const pal = buildPalette();
+    const seen = pal.map((_, i) => classOf(i)).filter((c, i, a) => i === 0 || c !== a[i - 1]);
+    expect(seen).toEqual([...SUB_ORDER]);
+    for (const [i, w] of pal.entries()) {
+      const hex = "#" + w.vivid.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+      expect(hex).toBe(SUB_COLOURS[classOf(i)]);
+    }
   });
 
   it("gives about 4% reflectance at normal incidence for n = 1.5", () => {

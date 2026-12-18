@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SUB_COLOURS, SUB_ORDER } from "@/lib/palette";
 import { Logo } from "./Logo";
 
 export interface HeroTab {
@@ -190,6 +191,20 @@ export default function PrismHero({ tabs, repo }: { tabs: HeroTab[]; repo: strin
           </button>
         </div>
         <p className="note rise">Education and research only. Not a medical test.</p>
+        <p className="key rise">
+          <span className="key-swatches" aria-hidden="true">
+            {SUB_ORDER.map((c) => (
+              <span key={c} className="key-chip">
+                <i style={{ background: SUB_COLOURS[c] }} />
+                {c}
+              </span>
+            ))}
+          </span>
+          <span className="key-text">
+            The light is a picture of the idea, not data: the six kinds of DNA letter change, coloured as in the
+            charts below.
+          </span>
+        </p>
       </div>
     </section>
   );

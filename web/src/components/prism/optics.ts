@@ -7,7 +7,12 @@
  * The physics is real but simplified: Cauchy dispersion, vector Snell refraction, unpolarised Fresnel
  * reflectance and total internal reflection. The dispersion is exaggerated on purpose (n spans about
  * 1.4 to 1.8) so the rainbow is wide enough to see.
+ *
+ * The colours are NOT physical. The spread of wavelengths is cut into six equal groups, and each group is
+ * painted in the colour of one of the six substitution classes (C>A ... T>G) used by the spectrum charts on
+ * the page. It is a picture of the idea (one pile of mutations, separated into classes), not data.
  */
+import { SUB_COLOURS, SUB_ORDER } from "../../lib/palette";
 
 export type V2 = [number, number];
 
@@ -92,8 +97,18 @@ export interface WaveColour {
   weight: number;
 }
 
+const hexRGB = (hex: string): [number, number, number] => {
+  const v = parseInt(hex.slice(1), 16);
+  return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+};
+
+/** Which of the six substitution classes wavelength i is painted as (shortest wavelengths = C>A). */
+export function classOf(i: number): (typeof SUB_ORDER)[number] {
+  return SUB_ORDER[Math.min(SUB_ORDER.length - 1, Math.floor((i * SUB_ORDER.length) / N_WAVES))];
+}
+
 export function buildPalette(): WaveColour[] {
-  const vivid = WAVELENGTHS.map(spectrumRGB);
+  const vivid = WAVELENGTHS.map((_, i) => hexRGB(SUB_COLOURS[classOf(i)]));
   const sum = [0, 0, 0];
   for (const c of vivid) for (let k = 0; k < 3; k++) sum[k] += c[k];
   return WAVELENGTHS.map((nm, i) => {

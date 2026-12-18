@@ -367,6 +367,34 @@ body {
   font-size: 13px;
   color: var(--muted);
 }
+.hero .key {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 420px;
+}
+.hero .key-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.hero .key-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  opacity: 0.85;
+}
+.hero .key-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
 
 .hero .rise {
   opacity: 0;
@@ -384,6 +412,9 @@ body {
 }
 .hero .copy > .rise:nth-child(5) {
   animation-delay: 0.32s;
+}
+.hero .copy > .rise:nth-child(6) {
+  animation-delay: 0.4s;
 }
 @keyframes rise {
   to {
