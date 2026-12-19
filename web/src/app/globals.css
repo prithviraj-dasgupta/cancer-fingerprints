@@ -493,3 +493,77 @@ body {
     transform: none;
   }
 }
+
+/* ------------------------------------------------------------------------------------------------
+ * Phones and tablets: a pre-rendered still of the prism instead of the live 3D scene, shown above
+ * the title like a product shot. Every moving part is transform or opacity, so the GPU compositor
+ * does it without the page. The media query matches LIVE_QUERY in PrismHero.tsx, so the layout is
+ * right before any JavaScript runs.
+ * ---------------------------------------------------------------------------------------------- */
+.hero .still {
+  display: none;
+  position: absolute;
+  top: 40px;
+  left: -15vw;
+  width: 130vw;
+  aspect-ratio: 1400 / 940;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 52%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 62% at 50% 52%, #000 50%, transparent 100%);
+}
+.hero .still img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the light slowly breathes: a soft, brighter copy of the still fading in and out */
+.hero .still .sheen {
+  position: absolute;
+  inset: 0;
+  background: url("/prism-still.webp") center / 100% 100% no-repeat;
+  filter: blur(14px) saturate(1.4);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: breathe 7s ease-in-out 1.8s infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.hero.is-still canvas {
+  display: none;
+}
+@media not ((pointer: fine) and (min-width: 820px)) {
+  .hero .still {
+    display: block;
+  }
+  .hero .stage::after {
+    display: none;
+  }
+  .hero .copy {
+    min-height: 0;
+    justify-content: flex-start;
+    padding-top: min(68vw, 560px);
+    padding-bottom: 48px;
+  }
+}
+@media not ((pointer: fine) and (min-width: 820px)) and (min-width: 700px) {
+  /* tablets: a narrower shot, so it doesn't fill the whole screen */
+  .hero .still {
+    width: 90vw;
+    left: 5vw;
+  }
+  .hero .copy {
+    padding-top: 52vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .still .sheen {
+    animation: none;
+  }
+}
