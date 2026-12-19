@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { SUB_COLOURS, SUB_ORDER } from "@/lib/palette";
 import { Logo } from "./Logo";
 
 export interface HeroTab {
@@ -11,6 +12,10 @@ export interface HeroTab {
   /** show a copy button instead of an arrow */
   copy?: boolean;
 }
+
+/** Where the live 3D prism runs: a precise pointer and a wide screen. Everything else gets the still. */
+const LIVE_QUERY = "(pointer: fine) and (min-width: 820px)";
+const BLANK = "data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==";
 
 const NAV = [
   { href: "#explore", label: "Explore" },
@@ -24,13 +29,72 @@ export default function PrismHero({ tabs, repo }: { tabs: HeroTab[]; repo: strin
   const gl = useRef<HTMLCanvasElement>(null);
   const fx = useRef<HTMLCanvasElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
+  const stillRef = useRef<HTMLDivElement>(null);
+  // Phones and tablets get a pre-rendered still instead of the live 3D scene (see LIVE_QUERY)
+  const [still, setStill] = useState(false);
   const [active, setActive] = useState(0);
   const [shown, setShown] = useState(0);
   const [swap, setSwap] = useState(false);
   const [done, setDone] = useState(false);
   const [menu, setMenu] = useState(false);
+  // iPhones only send tilt readings after the visitor taps to allow it; other phones send them straight away
+  const [askTilt, setAskTilt] = useState(false);
 
   useEffect(() => {
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> } | undefined;
+    const touch = window.matchMedia("(pointer: coarse)").matches;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // a client-only capability check, so it has to run after hydration
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (touch && !reduced && typeof DOE?.requestPermission === "function") setAskTilt(true);
+  }, []);
+
+  // Still mode: tilting the phone shifts the picture a little (transform only, so the GPU does it all)
+  useEffect(() => {
+    const el = stillRef.current;
+    if (!still || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let base: [number, number] | null = null;
+    let target = [0, 0];
+    const cur = [0, 0];
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      cur[0] += (target[0] - cur[0]) * 0.12;
+      cur[1] += (target[1] - cur[1]) * 0.12;
+      el.style.transform = `translate3d(${cur[0].toFixed(2)}px, ${cur[1].toFixed(2)}px, 0)`;
+      if (Math.abs(target[0] - cur[0]) + Math.abs(target[1] - cur[1]) > 0.05) raf = requestAnimationFrame(tick);
+    };
+    const onOrient = (e: DeviceOrientationEvent) => {
+      if (e.beta === null || e.gamma === null) return;
+      if (!base) base = [e.gamma, e.beta];
+      const clamp = (v: number) => Math.max(-1, Math.min(1, v / 30));
+      target = [-14 * clamp(e.gamma - base[0]), -10 * clamp(e.beta - base[1])];
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    window.addEventListener("deviceorientation", onOrient, { passive: true });
+    return () => {
+      window.removeEventListener("deviceorientation", onOrient);
+      cancelAnimationFrame(raf);
+    };
+  }, [still]);
+
+  const allowTilt = async () => {
+    const DOE = window.DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> };
+    try {
+      await DOE.requestPermission?.();
+    } catch {
+      /* declined or unavailable: touch still works */
+    }
+    setAskTilt(false);
+  };
+
+  useEffect(() => {
+    if (!window.matchMedia(LIVE_QUERY).matches) {
+      // a client-only capability check, so it has to run after hydration
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStill(true);
+      return;
+    }
     let stop: (() => void) | undefined;
     let cancelled = false;
     import("./prism/engine")
@@ -84,10 +148,18 @@ export default function PrismHero({ tabs, repo }: { tabs: HeroTab[]; repo: strin
   };
 
   return (
-    <section className="hero" aria-label="Cancer Fingerprints">
+    <section className={`hero${still ? " is-still" : ""}`} aria-label="Cancer Fingerprints">
       <div className="stage" ref={stage} aria-hidden="true">
         <canvas id="gl" ref={gl} />
         <canvas id="fx" ref={fx} />
+        <div className="still" ref={stillRef}>
+          {/* rendered from the live scene (illustrative, not data); desktops get a 1-pixel stand-in */}
+          <picture>
+            <source media={LIVE_QUERY} srcSet={BLANK} />
+            <img src="/prism-still.webp" alt="" width={1400} height={940} decoding="async" />
+          </picture>
+          <div className="sheen" />
+        </div>
       </div>
 
       <header className="nav">
@@ -190,6 +262,25 @@ export default function PrismHero({ tabs, repo }: { tabs: HeroTab[]; repo: strin
           </button>
         </div>
         <p className="note rise">Education and research only. Not a medical test.</p>
+        {askTilt && (
+          <button className="tilt-btn" onClick={allowTilt}>
+            Tilt your phone to move the prism
+          </button>
+        )}
+        <p className="key rise">
+          <span className="key-swatches" aria-hidden="true">
+            {SUB_ORDER.map((c) => (
+              <span key={c} className="key-chip">
+                <i style={{ background: SUB_COLOURS[c] }} />
+                {c}
+              </span>
+            ))}
+          </span>
+          <span className="key-text">
+            The light is a picture of the idea, not data: the six kinds of DNA letter change, coloured as in the
+            charts below.
+          </span>
+        </p>
       </div>
     </section>
   );
