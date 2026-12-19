@@ -113,6 +113,19 @@ body {
 .hero #fx {
   mix-blend-mode: screen;
 }
+/* a dark wash under the copy column, so small text stays readable when the rainbow sweeps across it */
+.hero .stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(21, 21, 23, 0.72) 0%, rgba(21, 21, 23, 0.5) 30%, rgba(21, 21, 23, 0) 48%);
+}
+@media (max-width: 819px) {
+  .hero .stage::after {
+    background: linear-gradient(180deg, rgba(21, 21, 23, 0.6) 0%, rgba(21, 21, 23, 0.45) 45%, rgba(21, 21, 23, 0) 62%);
+  }
+}
 
 .hero .nav {
   position: relative;
@@ -354,6 +367,45 @@ body {
   font-size: 13px;
   color: var(--muted);
 }
+.hero .tilt-btn {
+  align-self: flex-start;
+  margin-top: 14px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink);
+  font-size: 13px;
+  cursor: pointer;
+}
+.hero .key {
+  margin-top: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 420px;
+}
+.hero .key-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.hero .key-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--ink);
+  opacity: 0.85;
+}
+.hero .key-chip i {
+  width: 8px;
+  height: 8px;
+  border-radius: 2px;
+  display: inline-block;
+}
 
 .hero .rise {
   opacity: 0;
@@ -371,6 +423,9 @@ body {
 }
 .hero .copy > .rise:nth-child(5) {
   animation-delay: 0.32s;
+}
+.hero .copy > .rise:nth-child(6) {
+  animation-delay: 0.4s;
 }
 @keyframes rise {
   to {
@@ -436,5 +491,79 @@ body {
     animation: none;
     opacity: 1;
     transform: none;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Phones and tablets: a pre-rendered still of the prism instead of the live 3D scene, shown above
+ * the title like a product shot. Every moving part is transform or opacity, so the GPU compositor
+ * does it without the page. The media query matches LIVE_QUERY in PrismHero.tsx, so the layout is
+ * right before any JavaScript runs.
+ * ---------------------------------------------------------------------------------------------- */
+.hero .still {
+  display: none;
+  position: absolute;
+  top: 40px;
+  left: -15vw;
+  width: 130vw;
+  aspect-ratio: 1400 / 940;
+  will-change: transform;
+  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 52%, #000 50%, transparent 100%);
+  mask-image: radial-gradient(ellipse 70% 62% at 50% 52%, #000 50%, transparent 100%);
+}
+.hero .still img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* the light slowly breathes: a soft, brighter copy of the still fading in and out */
+.hero .still .sheen {
+  position: absolute;
+  inset: 0;
+  background: url("/prism-still.webp") center / 100% 100% no-repeat;
+  filter: blur(14px) saturate(1.4);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: breathe 7s ease-in-out 1.8s infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+.hero.is-still canvas {
+  display: none;
+}
+@media not ((pointer: fine) and (min-width: 820px)) {
+  .hero .still {
+    display: block;
+  }
+  .hero .stage::after {
+    display: none;
+  }
+  .hero .copy {
+    min-height: 0;
+    justify-content: flex-start;
+    padding-top: min(68vw, 560px);
+    padding-bottom: 48px;
+  }
+}
+@media not ((pointer: fine) and (min-width: 820px)) and (min-width: 700px) {
+  /* tablets: a narrower shot, so it doesn't fill the whole screen */
+  .hero .still {
+    width: 90vw;
+    left: 5vw;
+  }
+  .hero .copy {
+    padding-top: 52vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero .still .sheen {
+    animation: none;
   }
 }
