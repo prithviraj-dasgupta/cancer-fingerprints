@@ -126,31 +126,17 @@ body {
     transform 600ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.decode {
-  position: relative;
-}
-.decode-fake {
-  visibility: hidden; /* always laid out, so showing it never moves anything */
-  position: absolute;
-  inset: 0;
-}
-.decode[data-armed]:not([data-done]) .decode-real {
-  color: transparent;
-}
-.decode[data-armed]:not([data-done]) .decode-fake {
-  visibility: visible;
-}
 .dc {
   position: relative;
 }
 .dc[data-s] {
   color: transparent;
 }
-.dc[data-s]::after {
+/* the stand-in box always exists (empty when resolved): adding or removing it would re-kern the line */
+.dc::after {
   content: attr(data-s);
   position: absolute;
-  inset: 0;
-  text-align: center;
+  inset: 0; /* left-aligned: the stand-in letter starts where the real one does */
   color: var(--haem);
 }
 

@@ -81,9 +81,9 @@ const BASES = "acgt";
 const DECODE_MS = 700;
 
 /**
- * A heading whose letters scramble through the DNA bases a/c/g/t and resolve left to right. The real text stays
- * in the DOM throughout; the scramble is an aria-hidden copy laid over it, one box per letter so
- * the line breaks match exactly.
+ * A heading whose letters scramble through the DNA bases a/c/g/t and resolve left to right. Screen
+ * readers and search get the plain text; what is drawn is an aria-hidden copy with one box per
+ * letter, so the scramble never re-flows the line and there is no hand-over jump at the end.
  */
 export function DecodeHeading({ className, text }: { className?: string; text: string }) {
   const ref = useRef<HTMLHeadingElement>(null);
@@ -102,17 +102,14 @@ export function DecodeHeading({ className, text }: { className?: string; text: s
         } else delete f.dataset.s;
       });
       if (busy && t < DECODE_MS) requestAnimationFrame(step);
-      else {
-        fakes.forEach((f) => delete f.dataset.s);
-        el.dataset.done = "";
-      }
+      else fakes.forEach((f) => delete f.dataset.s);
     };
     requestAnimationFrame(step);
   });
   return (
-    <h2 ref={ref} className={`decode ${className ?? ""}`}>
-      <span className="decode-real">{text}</span>
-      <span className="decode-fake" aria-hidden="true">
+    <h2 ref={ref} className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
         {text.split(/(\s+)/).map((word, w) =>
           /^\s+$/.test(word) ? (
             word
