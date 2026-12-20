@@ -1,6 +1,7 @@
 import { bowelDots, lungDots, melanomaDots } from "@/lib/findings";
 import type { Gallery } from "@/lib/types";
 import { GROUP_COLOURS } from "@/lib/palette";
+import { Odometer } from "./Motion";
 import { StripPlot } from "./StripPlot";
 
 const pc = (x: number) => `${Math.round(100 * x)}%`;
@@ -28,9 +29,9 @@ export default function Findings({ g }: { g: Gallery }) {
         axis="Share of mutations matching the tobacco pattern (SBS4)"
       >
         <p>
-          Median {pc(v.lung.median1)} in smokers against {pc(v.lung.median2)} in never-smokers. Pick one of each at
+          Median <Odometer value={pc(v.lung.median1)} /> in smokers against <Odometer value={pc(v.lung.median2)} /> in never-smokers. Pick one of each at
           random and the smoker has the higher tobacco share about {pc(v.lung.effect)} of the time (AUC{" "}
-          {auc(v.lung.effect)}, 95% CI {auc(v.lung.ci_low)} to {auc(v.lung.ci_high)}).
+          <Odometer value={auc(v.lung.effect)} />, 95% CI {auc(v.lung.ci_low)} to {auc(v.lung.ci_high)}).
         </p>
         <p className="mt-3 text-muted">
           Not clean-cut: {lung.neverHigh} of {lung.neverN} never-smokers also show a tobacco share above 25%.
@@ -53,7 +54,7 @@ export default function Findings({ g }: { g: Gallery }) {
         axis="Share of mutations matching the UV-light patterns (SBS7a to d)"
       >
         <p>
-          The UV patterns explain a median {pc(v.mel.median)} of the mutations, and more than half of them in{" "}
+          The UV patterns explain a median <Odometer value={pc(v.mel.median)} /> of the mutations, and more than half of them in{" "}
           {mel.length - melLow} of {mel.length} tumours.
         </p>
         <p className="mt-3 text-muted">
@@ -76,7 +77,7 @@ export default function Findings({ g }: { g: Gallery }) {
         axis="Share of mutations matching mismatch-repair patterns (SBS6, 14, 15, 20, 26, 44)"
       >
         <p>
-          Median {pc(v.crc.median1)} in MSI tumours against {pc(v.crc.median2)} in MSS (AUC {auc(v.crc.effect)},
+          Median <Odometer value={pc(v.crc.median1)} /> in MSI tumours against <Odometer value={pc(v.crc.median2)} /> in MSS (AUC <Odometer value={auc(v.crc.effect)} />,
           95% CI {auc(v.crc.ci_low)} to {auc(v.crc.ci_high)}).
         </p>
         <p className="mt-3 text-muted">

@@ -1,5 +1,6 @@
 import Explorer from "@/components/Explorer";
 import Findings from "@/components/Findings";
+import { DecodeHeading, Odometer, RevealHeading } from "@/components/Motion";
 import PrismHero, { type HeroTab } from "@/components/PrismHero";
 import gallery from "../../public/gallery.json";
 import type { Gallery } from "@/lib/types";
@@ -36,16 +37,17 @@ export default function Home() {
 
       <main className="flex-1">
         <section id="explore" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-20 pb-10">
-          <h2 className="max-w-3xl font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.02] font-normal tracking-[-0.03em]">
-            Every cancer leaves fingerprints in its DNA.
-          </h2>
+          <DecodeHeading
+            className="max-w-3xl font-serif text-[clamp(2.25rem,5vw,3.75rem)] leading-[1.02] font-normal tracking-[-0.03em]"
+            text="Every cancer leaves fingerprints in its DNA."
+          />
           <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted">
             Sunlight, tobacco smoke and faulty DNA repair each damage DNA in their own way. Count a tumour&apos;s
             mutations carefully and those habits show up as patterns, a bit like fingerprints at a crime scene.
             Pick a real tumour below and see what its pattern is most consistent with.
           </p>
           <dl className="mt-8 flex flex-wrap gap-x-10 gap-y-3 text-sm">
-            <Fact term="Real TCGA tumours" value={g.tumours.length.toLocaleString("en-GB")} />
+            <Fact term="Real TCGA tumours" value={<Odometer value={g.tumours.length.toLocaleString("en-GB")} />} />
             <Fact term="Cancer types" value="Lung, skin, bowel" />
             <Fact term="Known patterns" value="COSMIC v3.4" />
             <Fact term="Wording" value="“consistent with”, never “caused by”" />
@@ -58,7 +60,7 @@ export default function Home() {
 
         <section id="findings" className="border-t border-line bg-surface">
           <div className="mx-auto max-w-6xl px-5 py-16">
-            <h2 className="font-serif text-4xl font-normal tracking-[-0.02em]">Does it find what biology says it should?</h2>
+            <RevealHeading className="font-serif text-4xl font-normal tracking-[-0.02em]">Does it find what biology says it should?</RevealHeading>
             <p className="mt-3 max-w-2xl leading-relaxed text-muted">
               Three checks, fixed before the results were seen. Each dot is one tumour. The numbers are consistent
               with the expected biology. They do not prove the cause of any single tumour.
@@ -70,7 +72,7 @@ export default function Home() {
         <section id="how" className="border-t border-line">
           <div className="mx-auto grid max-w-6xl gap-10 px-5 py-16 md:grid-cols-[1fr_2fr]">
             <div>
-              <h2 className="font-serif text-4xl font-normal tracking-[-0.02em]">How a fingerprint is read</h2>
+              <RevealHeading className="font-serif text-4xl font-normal tracking-[-0.02em]">How a fingerprint is read</RevealHeading>
               <p className="mt-3 leading-relaxed text-muted">
                 No black box and no trained AI model. The method is a standard, checkable piece of maths.
               </p>
@@ -98,7 +100,7 @@ export default function Home() {
 
         <section id="limits" className="border-t border-line bg-surface">
           <div className="mx-auto max-w-6xl px-5 py-16">
-            <h2 className="font-serif text-4xl font-normal tracking-[-0.02em]">What this can and cannot do</h2>
+            <RevealHeading className="font-serif text-4xl font-normal tracking-[-0.02em]">What this can and cannot do</RevealHeading>
             <div className="mt-10 grid gap-10 md:grid-cols-2">
               <div>
                 <h3 className="text-lg font-bold">Why you cannot upload your own tumour here</h3>
@@ -158,7 +160,7 @@ export default function Home() {
   );
 }
 
-function Fact({ term, value }: { term: string; value: string }) {
+function Fact({ term, value }: { term: string; value: React.ReactNode }) {
   return (
     <div>
       <dt className="text-muted">{term}</dt>

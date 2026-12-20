@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GROUP_COLOURS, STATUS_LABEL } from "@/lib/palette";
 import { LAYMAN, pct, percentileBelow, summarise } from "@/lib/summary";
 import type { Gallery, Tumour } from "@/lib/types";
+import { Odometer, useRunOnView } from "./Motion";
 import { Spectrum } from "./Spectrum";
 
 interface Preset {
@@ -176,6 +177,8 @@ function Result({
   const cohort = g.cohorts[t.c];
   const s = useMemo(() => summarise(t.f, t.n, t.cos, g), [t, g]);
   const [copied, setCopied] = useState(false);
+  const bars = useRef<HTMLUListElement>(null);
+  useRunOnView(bars);
   const top = s.groups[0];
   const peers = useMemo(() => {
     const topGroup = top[0];
@@ -230,12 +233,14 @@ function Result({
             describe the DNA, not the person, and they are not a risk score.
           </p>
 
-          <ul className="mt-6 space-y-3" aria-label="Share of mutations by likely cause">
+          <ul ref={bars} className="mt-6 space-y-3" aria-label="Share of mutations by likely cause">
             {s.groups.map(([k, v]) => (
               <li key={k}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
                   <span className="font-semibold">{g.groups[k]?.label ?? k}</span>
-                  <span className="tabular-nums text-muted">{pct(v)}</span>
+                  <span className="tabular-nums text-muted">
+                    <Odometer value={pct(v)} />
+                  </span>
                 </div>
                 <div className="mt-1 h-3 overflow-hidden rounded-full bg-haem-soft">
                   <div
