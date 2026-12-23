@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCollapsible } from "@astryxdesign/core/Collapsible";
+import { useEffect } from "react";
 import { Logo } from "./Logo";
 
 import { REPO } from "@/lib/ui";
@@ -14,14 +15,17 @@ const NAV = [
 
 /** The top bar, shared by the home page (inside the hero) and /how. Styled by the .hero .nav rules. */
 export function SiteNav() {
-  const [menu, setMenu] = useState(false);
+  // Astryx's collapsible state machine drives the phone menu (aria-expanded and aria-controls come from it)
+  const { isOpen: menu, setIsOpen: setMenu, triggerProps, regionProps } = useCollapsible({
+    isCollapsible: { defaultIsOpen: false },
+  });
 
   useEffect(() => {
     if (!menu) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
     window.addEventListener("keydown", close);
     return () => window.removeEventListener("keydown", close);
-  }, [menu]);
+  }, [menu, setMenu]);
 
   return (
     <header className="nav">
@@ -53,9 +57,7 @@ export function SiteNav() {
         <button
           className="icon-btn menu"
           aria-label={menu ? "Close menu" : "Open menu"}
-          aria-expanded={menu}
-          aria-controls="site-menu"
-          onClick={() => setMenu((v) => !v)}
+          {...triggerProps}
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
             <path d={menu ? "M6 6l12 12M18 6 6 18" : "M4 8h16M4 16h16"} />
@@ -63,7 +65,7 @@ export function SiteNav() {
         </button>
       </div>
       {menu && (
-        <nav id="site-menu" className="menu-panel" aria-label="Sections">
+        <nav {...regionProps} className="menu-panel" aria-label="Sections">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} onClick={() => setMenu(false)}>
               {n.label}

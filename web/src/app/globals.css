@@ -723,3 +723,58 @@ details[open] .chev {
     transition: none;
   }
 }
+
+/* jargon terms (Term.tsx): a dotted underline that opens a definition card */
+.term {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--dim);
+  text-underline-offset: 3px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.term-pop {
+  position: fixed;
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  max-width: 380px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(27, 27, 30, 0.96);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+@starting-style {
+  .term-pop:popover-open {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.term-pop:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .term-pop {
+    transition: none;
+  }
+}

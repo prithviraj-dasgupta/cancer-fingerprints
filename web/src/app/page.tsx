@@ -3,6 +3,7 @@ import Findings from "@/components/Findings";
 import Link from "next/link";
 import { DecodeHeading, Odometer, RevealHeading, Stagger } from "@/components/Motion";
 import { SiteFooter } from "@/components/SiteFooter";
+import { Term } from "@/components/Term";
 import PrismHero from "@/components/PrismHero";
 import gallery from "../../public/gallery.json";
 import type { Gallery } from "@/lib/types";
@@ -28,7 +29,7 @@ export default function Home() {
           <Stagger as="dl" className="mt-10 grid grid-cols-2 gap-x-8 gap-y-5 border-t border-line pt-6 text-sm sm:flex sm:flex-wrap sm:gap-x-12">
             <Fact term="Real TCGA tumours" value={<Odometer value={g.tumours.length.toLocaleString("en-GB")} />} />
             <Fact term="Cancer types" value="Lung, skin, bowel" />
-            <Fact term="Known patterns" value="COSMIC v3.4" />
+            <Fact term="Known patterns" value={<><Term def="cosmic">COSMIC</Term> v3.4</>} />
             <Fact term="Wording" value="“consistent with”, never “caused by”" wide />
           </Stagger>
         </section>

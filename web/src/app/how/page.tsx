@@ -4,6 +4,7 @@ import { CopyCommand } from "@/components/CopyCommand";
 import { RevealHeading, Stagger } from "@/components/Motion";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteNav } from "@/components/SiteNav";
+import { Term } from "@/components/Term";
 import { SUB_COLOURS, SUB_ORDER } from "@/lib/palette";
 import { H2, LEAD, REPO, SECTION } from "@/lib/ui";
 
@@ -95,7 +96,7 @@ export default function How() {
                     other, so they are grouped and labelled.
                   </li>
                   <li>
-                    Exome data only, and a short list of signatures per cancer type, chosen from published
+                    <Term def="exome">Exome</Term> data only, and a short list of signatures per cancer type, chosen from published
                     prevalence.
                   </li>
                   <li>

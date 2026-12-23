@@ -6,6 +6,8 @@ import { LAYMAN, pct, percentileBelow, summarise } from "@/lib/summary";
 import type { Gallery, Tumour } from "@/lib/types";
 import { Odometer, useRunOnView } from "./Motion";
 import { Spectrum } from "./Spectrum";
+import { Term } from "./Term";
+import { useCollapsible } from "@astryxdesign/core/Collapsible";
 
 interface Preset {
   key: string;
@@ -229,6 +231,7 @@ function Result({
   const cohort = g.cohorts[t.c];
   const s = useMemo(() => summarise(t.f, t.n, t.cos, g), [t, g]);
   const [copied, setCopied] = useState(false);
+  const [manual, setManual] = useState<string | null>(null); // clipboard blocked: show the link to copy by hand
   const bars = useRef<HTMLUListElement>(null);
   useRunOnView(bars);
   const spec = useRef<HTMLDivElement>(null);
@@ -250,7 +253,7 @@ function Result({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      window.prompt("Copy this link", url);
+      setManual(url);
     }
   };
 
@@ -277,6 +280,18 @@ function Result({
             Show another tumour
           </button>
         </div>
+        {manual && (
+          <label className="swap flex w-full flex-col gap-1.5 text-muted">
+            Copy this link:
+            <input
+              readOnly
+              autoFocus
+              value={manual}
+              onFocus={(e) => e.currentTarget.select()}
+              className="h-11 w-full rounded-lg border border-line bg-paper px-3 font-mono text-base text-ink"
+            />
+          </label>
+        )}
       </div>
 
       <div className="grid gap-10 p-5 md:grid-cols-[1.05fr_1fr] md:gap-14 md:p-8">
@@ -318,7 +333,7 @@ function Result({
             {s.lowConfidence && (
               <p role="note" className="mt-6 rounded-lg bg-amber-soft px-4 py-3 text-sm text-amber">
                 <strong>Take this one with extra care.</strong> The known patterns we tested only partly rebuild
-                this tumour&apos;s mutations (fit {t.cos.toFixed(2)}; we flag anything under 0.90). Something
+                this tumour&apos;s mutations (<Term def="fit">fit</Term> {t.cos.toFixed(2)}; we flag anything under 0.90). Something
                 outside our shortlist may be at work.
               </p>
             )}
@@ -414,28 +429,26 @@ function Result({
  * the headline and bars; from the md breakpoint up it is always open and the row is a plain label.
  */
 function Fold({ label, children }: { label: string; children: ReactNode }) {
-  const [open, setOpen] = useState(false);
-  const id = `fold-${label.replace(/\W+/g, "-").toLowerCase()}`;
+  // Astryx's collapsible state machine: it supplies aria-expanded, aria-controls and the region id
+  const { isOpen, triggerProps, regionProps } = useCollapsible({ isCollapsible: { defaultIsOpen: false } });
   return (
     <div>
       <p className="hidden text-sm font-medium text-dim md:block">{label}</p>
       <button
         type="button"
-        aria-expanded={open}
-        aria-controls={id}
-        onClick={() => setOpen((v) => !v)}
+        {...triggerProps}
         className="press -mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 text-left font-semibold md:hidden"
       >
         {label}
         <svg
           aria-hidden="true"
           viewBox="0 0 16 16"
-          className={`size-4 shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+          className={`size-4 shrink-0 text-muted transition-transform duration-200 ${isOpen ? "rotate-90" : ""}`}
         >
           <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       </button>
-      <div id={id} className={`${open ? "swap block" : "hidden"} pt-2 md:block md:pt-3`}>
+      <div {...regionProps} className={`${isOpen ? "swap block" : "hidden"} pt-2 md:block md:pt-3`}>
         {children}
       </div>
     </div>
