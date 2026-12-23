@@ -45,6 +45,23 @@
 html {
   scroll-behavior: smooth;
   color-scheme: dark;
+  /* phone basics: no grey flash on tap, no font inflation in landscape */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* taps fire at once (no double-tap-zoom wait), and holding a control doesn't select its label */
+button,
+a,
+summary,
+[role="tab"] {
+  touch-action: manipulation;
+}
+button,
+summary,
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
@@ -199,8 +216,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--gutter);
-  height: 64px;
+  /* clear the notch when installed full screen on a phone */
+  padding: calc(14px + env(safe-area-inset-top, 0px)) var(--gutter) 14px;
+  height: calc(64px + env(safe-area-inset-top, 0px));
 }
 .hero .brand {
   display: flex;
@@ -235,8 +253,10 @@ body {
   color: var(--muted);
   transition: color 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .links a:hover {
   color: var(--ink);
+}
 }
 .hero .right {
   display: flex;
@@ -257,9 +277,11 @@ body {
     background 0.2s,
     border-color 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .ask:hover {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.22);
+}
 }
 .hero .icon-btn {
   width: 36px;
@@ -269,15 +291,17 @@ body {
   border-radius: 8px;
   transition: background 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .icon-btn:hover {
   background: rgba(255, 255, 255, 0.06);
+}
 }
 .hero .menu {
   display: none;
 }
 .hero .menu-panel {
   position: absolute;
-  top: 58px;
+  top: calc(58px + env(safe-area-inset-top, 0px));
   right: var(--gutter);
   display: flex;
   flex-direction: column;
@@ -294,9 +318,11 @@ body {
   font-size: 15px;
   color: var(--muted);
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .menu-panel a:hover {
   color: var(--ink);
   background: rgba(255, 255, 255, 0.06);
+}
 }
 
 .hero .copy {
@@ -359,8 +385,10 @@ body {
   padding: 2px 0;
   transition: color 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .tab:hover {
   color: var(--ink);
+}
 }
 .hero .tab[aria-selected="true"] {
   color: var(--ink);
@@ -415,9 +443,11 @@ body {
 .hero .copy-btn > svg {
   grid-area: 1 / 1;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .copy-btn:hover {
   color: var(--ink);
   background: rgba(255, 255, 255, 0.06);
+}
 }
 .hero .copy-btn .ok {
   opacity: 0;
@@ -631,5 +661,20 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero .still .sheen {
     animation: none;
+  }
+}
+
+/* Fingers need ~44px targets. The hero's small controls grow on touch screens only. */
+@media (pointer: coarse) {
+  .hero .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+  .hero .tab {
+    padding: 10px 2px;
+  }
+  .hero .copy-btn {
+    width: 44px;
+    height: 44px;
   }
 }

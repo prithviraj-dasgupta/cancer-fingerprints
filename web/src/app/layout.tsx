@@ -36,6 +36,8 @@ export const metadata: Metadata = {
     type: "website",
   },
   twitter: { card: "summary_large_image" },
+  // installed from the home screen on iPhone: full screen, dark status bar over the page
+  appleWebApp: { capable: true, title: "Fingerprints", statusBarStyle: "black-translucent" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
