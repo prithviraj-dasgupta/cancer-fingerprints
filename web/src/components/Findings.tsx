@@ -117,7 +117,7 @@ function Card({
         {title}
       </h3>
       <div className="mt-5">{plot}</div>
-      <p className="mt-2 text-xs leading-relaxed text-dim">{axis}</p>
+      <p className="mt-2 text-sm leading-relaxed text-dim md:text-xs">{axis}</p>
       <div className="mt-5 border-t border-line pt-5 text-sm leading-relaxed">{children}</div>
     </section>
   );

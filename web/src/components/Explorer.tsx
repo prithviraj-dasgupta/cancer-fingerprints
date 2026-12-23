@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GROUP_COLOURS, STATUS_LABEL } from "@/lib/palette";
 import { LAYMAN, pct, percentileBelow, summarise } from "@/lib/summary";
 import type { Gallery, Tumour } from "@/lib/types";
@@ -83,6 +83,13 @@ export default function Explorer() {
     };
   }, []);
 
+  // arriving from /how at /#findings: the browser scrolled before the gallery filled in above it, so go again
+  const loaded = data !== null;
+  useEffect(() => {
+    const target = window.location.hash.slice(1);
+    if (loaded && target && target !== "explore") document.getElementById(target)?.scrollIntoView();
+  }, [loaded]);
+
   const pool = useMemo(() => {
     if (!data) return [];
     const p = PRESETS.find((x) => x.key === preset) ?? PRESETS[0];
@@ -99,26 +106,6 @@ export default function Explorer() {
     },
     [data],
   );
-
-  // the hero's example arrows ask for a preset; remember it if the gallery is still loading
-  const pending = useRef<string | null>(null);
-  useEffect(() => {
-    const onPreset = (e: Event) => {
-      const key = (e as CustomEvent<string>).detail;
-      if (!PRESETS.some((p) => p.key === key)) return;
-      if (data) choose(key);
-      else pending.current = key;
-    };
-    window.addEventListener("cf:preset", onPreset);
-    return () => window.removeEventListener("cf:preset", onPreset);
-  }, [data, choose]);
-  useEffect(() => {
-    if (data && pending.current) {
-      const key = pending.current;
-      pending.current = null;
-      choose(key);
-    }
-  }, [data, choose]);
 
   const another = () => {
     if (!pool.length) return;
@@ -348,9 +335,8 @@ function Result({
           </div>
         </div>
 
-        <div>
-          <p className="text-sm font-medium text-dim">What each cause means</p>
-          <ul key={t.id} className="swap mt-3 divide-y divide-line border-y border-line">
+        <Fold label="What each cause means">
+          <ul key={t.id} className="swap divide-y divide-line border-y border-line">
             {s.groups
               .filter(([, v]) => v >= 0.05)
               .map(([k]) => (
@@ -367,18 +353,19 @@ function Result({
                 </li>
               ))}
           </ul>
-        </div>
+        </Fold>
       </div>
 
       <div className="border-t border-line bg-black/20 p-5 md:p-8">
-        <p className="text-sm font-medium text-dim">The fingerprint itself</p>
-        <p className="mt-2 max-w-3xl leading-relaxed text-muted">
-          Every mutation in this tumour is one DNA letter swapped for another. Sorting them by the swap and the
-          neighbouring letters draws a pattern. Different causes draw different patterns.
-        </p>
-        <div ref={spec} className="mt-5 rounded-xl border border-line bg-surface p-4">
-          <Spectrum channels={g.channels} counts={t.s} />
-        </div>
+        <Fold label="The fingerprint itself">
+          <p className="max-w-3xl leading-relaxed text-muted">
+            Every mutation in this tumour is one DNA letter swapped for another. Sorting them by the swap and the
+            neighbouring letters draws a pattern. Different causes draw different patterns.
+          </p>
+          <div ref={spec} className="mt-5 rounded-xl border border-line bg-surface p-4">
+            <Spectrum channels={g.channels} counts={t.s} />
+          </div>
+        </Fold>
 
         <details className="group mt-6 rounded-xl border border-line bg-surface">
           <summary className="press flex min-h-12 cursor-pointer items-center gap-3 px-4 py-3 font-semibold hover:bg-white/[0.03]">
@@ -419,5 +406,38 @@ function Result({
         </details>
       </div>
     </article>
+  );
+}
+
+/**
+ * A section of the result card. On a phone its body is behind a tap-to-open row, so the card leads with
+ * the headline and bars; from the md breakpoint up it is always open and the row is a plain label.
+ */
+function Fold({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = `fold-${label.replace(/\W+/g, "-").toLowerCase()}`;
+  return (
+    <div>
+      <p className="hidden text-sm font-medium text-dim md:block">{label}</p>
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen((v) => !v)}
+        className="press -mx-2 flex min-h-12 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-lg px-2 text-left font-semibold md:hidden"
+      >
+        {label}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          className={`size-4 shrink-0 text-muted transition-transform duration-200 ${open ? "rotate-90" : ""}`}
+        >
+          <path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div id={id} className={`${open ? "swap block" : "hidden"} pt-2 md:block md:pt-3`}>
+        {children}
+      </div>
+    </div>
   );
 }

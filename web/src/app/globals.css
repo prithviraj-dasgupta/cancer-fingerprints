@@ -468,140 +468,78 @@ details[open] .chev {
 .hero .lede span {
   display: block;
 }
-.hero .tabs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 15px;
-  margin-bottom: 14px;
-}
-.hero .tab-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.hero .tab {
-  color: var(--muted);
-  padding: 2px 0;
-  transition: color 0.2s;
-}
-@media (hover: hover) and (pointer: fine) {
-.hero .tab:hover {
-  color: var(--ink);
-}
-}
-.hero .tab[aria-selected="true"] {
-  color: var(--ink);
-}
-.hero .dot {
-  color: var(--dim);
-  font-size: 11px;
-}
-.hero .cmd {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  max-width: 440px;
-  padding-top: 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-.hero .cmd::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 70%, transparent);
-}
-.hero .cmd-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  transition:
-    opacity 0.18s,
-    transform 0.18s;
-}
-.hero .cmd-text.swap {
-  opacity: 0;
-  transform: translateY(3px);
-}
-.hero .copy-btn {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  color: var(--dim);
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.hero .copy-btn > svg {
-  grid-area: 1 / 1;
-}
-@media (hover: hover) and (pointer: fine) {
-.hero .copy-btn:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.06);
-}
-}
-.hero .copy-btn .ok {
-  opacity: 0;
-}
-.hero .copy-btn.done .ok {
-  opacity: 1;
-}
-.hero .copy-btn.done .cp {
-  opacity: 0;
-}
 .hero .note {
   margin-top: 22px;
-  font-size: 13px;
+  font-size: 16px; /* same size as the button: the hero keeps to three text sizes */
   color: var(--muted);
 }
-.hero .tilt-btn {
-  align-self: flex-start;
-  margin-top: 14px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--ink);
-  font-size: 13px;
-  cursor: pointer;
-}
-.hero .key {
-  margin-top: 14px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-  max-width: 420px;
-}
-.hero .key-swatches {
+/* the one action in the hero: a solid button, then an optional round tilt toggle beside it */
+.hero .cta-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: 4px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  align-items: center;
+  gap: 10px;
 }
-.hero .key-chip {
+.hero .cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--ink);
-  opacity: 0.85;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: none;
+  transition:
+    background 0.2s ease,
+    transform 160ms var(--ease-out);
 }
-.hero .key-chip i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  display: inline-block;
+.hero .cta svg {
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero .cta:hover {
+    background: #fff;
+  }
+  .hero .cta:hover svg {
+    transform: translateY(2px);
+  }
+}
+.hero .cta:active {
+  transform: scale(0.97);
+}
+.hero .tilt-btn {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(21, 21, 23, 0.5);
+  color: var(--ink);
+  transition: transform 160ms var(--ease-out);
+}
+.hero .tilt-btn:active {
+  transform: scale(0.95);
+}
+
+/* /how: the same top bar without the full-screen hero */
+.hero.hero-bar {
+  min-height: 0;
+  overflow: visible;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+}
+
+/* page-to-page: the new page fades in (opacity only, so nothing shifts) */
+.page-in {
+  animation: page-in 320ms var(--ease-out) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .hero .rise {
@@ -663,18 +601,6 @@ details[open] .chev {
   }
   .hero {
     min-height: max(100svh, 720px);
-  }
-}
-@media (max-width: 420px) {
-  .hero .tabs {
-    font-size: 14px;
-    gap: 6px;
-  }
-  .hero .tab-wrap {
-    gap: 6px;
-  }
-  .hero .cmd {
-    font-size: 14px;
   }
 }
 
@@ -771,26 +697,15 @@ details[open] .chev {
     width: 44px;
     height: 44px;
   }
-  .hero .tab {
-    padding: 10px 2px;
-  }
-  .hero .copy-btn {
-    width: 44px;
-    height: 44px;
-  }
 }
-
-/* hero controls get the same press dip as the rest of the page */
 .hero .ask,
-.hero .icon-btn,
-.hero .copy-btn {
+.hero .icon-btn {
   transition-property: background, border-color, color, transform;
   transition-duration: 0.2s, 0.2s, 0.2s, 160ms;
   transition-timing-function: ease, ease, ease, var(--ease-out);
 }
 .hero .ask:active,
-.hero .icon-btn:active,
-.hero .copy-btn:active {
+.hero .icon-btn:active {
   transform: scale(0.95);
 }
 
@@ -798,7 +713,8 @@ details[open] .chev {
   html {
     scroll-behavior: auto;
   }
-  .swap {
+  .swap,
+  .page-in {
     animation: none;
   }
   .bar-fill,

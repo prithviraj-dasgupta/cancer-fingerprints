@@ -1,45 +1,18 @@
 import Explorer from "@/components/Explorer";
 import Findings from "@/components/Findings";
-import { Logo } from "@/components/Logo";
+import Link from "next/link";
 import { DecodeHeading, Odometer, RevealHeading, Stagger } from "@/components/Motion";
-import PrismHero, { type HeroTab } from "@/components/PrismHero";
+import { SiteFooter } from "@/components/SiteFooter";
+import PrismHero from "@/components/PrismHero";
 import gallery from "../../public/gallery.json";
 import type { Gallery } from "@/lib/types";
+import { H2, LEAD, SECTION } from "@/lib/ui";
 
-const REPO = "https://github.com/prithviraj-dasgupta/cancer-fingerprints";
 const g = gallery as unknown as Gallery;
-const pc = (x: number) => `${Math.round(100 * x)}%`;
-const v = g.validation;
-
-// one type scale for every section: a serif headline, one supporting line, then the section's visual
-const H2 = "font-serif text-[clamp(2rem,4.4vw,3rem)] leading-[1.06] font-normal tracking-[-0.025em] text-balance";
-const LEAD = "mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-muted";
-const SECTION = "mx-auto max-w-6xl px-5 py-20 md:py-28";
-
-// Hero examples: every number comes from the same validation results shown in "What it found".
-const heroTabs: HeroTab[] = [
-  {
-    label: "Lung",
-    text: `Smokers' lung tumours: median ${pc(v.lung.median1)} tobacco pattern, against ${pc(v.lung.median2)} in never-smokers.`,
-    preset: "lung-smoker",
-  },
-  {
-    label: "Skin",
-    text: `Melanomas: the UV-light patterns explain a median ${pc(v.mel.median)} of the mutations.`,
-    preset: "skin",
-  },
-  {
-    label: "Bowel",
-    text: `Repair-defect bowel tumours: median ${pc(v.crc.median1)} mismatch-repair pattern, against ${pc(v.crc.median2)} when repair works.`,
-    preset: "bowel-msi",
-  },
-  { label: "Run it yourself", text: `git clone ${REPO}`, copy: true },
-];
-
 export default function Home() {
   return (
     <>
-      <PrismHero tabs={heroTabs} repo={REPO} />
+      <PrismHero />
 
       <main className="flex-1">
         <section id="explore" className="mx-auto max-w-6xl scroll-mt-4 px-5 pt-20 pb-10 md:pt-28">
@@ -75,120 +48,25 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="how" className="scroll-mt-4 border-t border-line">
-          <div className={`${SECTION} grid gap-12 md:grid-cols-[1fr_1.7fr] md:gap-16`}>
+        <section className="border-t border-line">
+          <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-16 md:flex-row md:items-center md:justify-between md:py-20">
             <div>
-              <RevealHeading className={H2}>How a fingerprint is read</RevealHeading>
-              <p className={LEAD}>
-                No black box and no trained AI model. The method is a standard, checkable piece of maths.
+              <h2 className="font-serif text-[1.75rem] leading-tight font-normal tracking-[-0.02em]">How it works, and its limits</h2>
+              <p className="mt-2 max-w-xl leading-relaxed text-muted">
+                The method step by step, what it cannot tell you, and how to run it on your own computer.
               </p>
             </div>
-            <Stagger as="ol" className="grid gap-x-10 gap-y-10 sm:grid-cols-2">
-              <Step n={1} title="Count the mutations">
-                Each single-letter DNA change in a tumour is filed under 96 types: which letter changed, plus the
-                letters on either side.
-              </Step>
-              <Step n={2} title="Compare with known patterns">
-                Researchers have catalogued the patterns left by specific processes. This is the COSMIC reference
-                set.
-              </Step>
-              <Step n={3} title="Find the best mix">
-                A standard method (non-negative least squares) finds the mix of known patterns that rebuilds the
-                tumour&apos;s profile most closely.
-              </Step>
-              <Step n={4} title="Say it carefully">
-                The mix is turned into plain English with hedged wording, and flagged when the fit is poor
-                (cosine under 0.90).
-              </Step>
-            </Stagger>
-          </div>
-        </section>
-
-        <section id="limits" className="scroll-mt-4 border-t border-line bg-surface">
-          <div className={SECTION}>
-            <RevealHeading className={H2}>What this can and cannot do</RevealHeading>
-            <Stagger className="mt-12 grid gap-12 md:grid-cols-2 md:gap-16">
-              <div>
-                <h3 className="font-serif text-2xl font-normal tracking-[-0.01em]">Why you cannot upload your own tumour here</h3>
-                <p className="mt-3 leading-relaxed text-muted">
-                  The reference patterns come from COSMIC, whose terms do not allow its data to be put on a free,
-                  public website. So this page shows precomputed results for real tumours from the public TCGA
-                  project and contains no COSMIC data. The full tool, which does take an uploaded file, is open
-                  source and runs on your own computer or in your own Codespace.
-                </p>
-                <a
-                  className="press mt-6 inline-flex h-11 items-center gap-2 rounded-lg border border-line px-4 font-semibold text-ink hover:border-white/25 hover:bg-white/5"
-                  href={REPO}
-                >
-                  Run the full tool from the source code
-                  <span aria-hidden="true">→</span>
-                </a>
-              </div>
-              <div>
-                <h3 className="font-serif text-2xl font-normal tracking-[-0.01em]">Honest limits</h3>
-                <ul className="mt-3 divide-y divide-line border-y border-line leading-relaxed text-muted [&>li]:py-3">
-                  <li>It matches a tumour to known patterns. It cannot find new ones.</li>
-                  <li>
-                    Patterns of unknown cause (SBS5, SBS40a) and look-alike patterns can swap shares with each
-                    other, so they are grouped and labelled.
-                  </li>
-                  <li>
-                    Exome data only, and a short list of signatures per cancer type, chosen from published
-                    prevalence.
-                  </li>
-                  <li>
-                    A pattern consistent with tobacco does not show that a person smoked. These results describe
-                    DNA, not people, and are not for diagnosis or treatment.
-                  </li>
-                </ul>
-              </div>
-            </Stagger>
+            <Link
+              href="/how"
+              className="press inline-flex h-12 shrink-0 items-center gap-2 self-start rounded-lg bg-ink px-5 font-semibold text-paper hover:bg-white md:self-auto"
+            >
+              Read how it works <span aria-hidden="true">→</span>
+            </Link>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-line">
-        <div className="mx-auto grid max-w-6xl gap-10 px-5 pt-14 pb-[calc(3.5rem+env(safe-area-inset-bottom,0px))] text-sm md:grid-cols-[1fr_1.5fr] md:gap-16">
-          <div>
-            <a href="#" className="press inline-flex items-center gap-3 text-ink">
-              <Logo size={22} />
-              <span className="font-serif text-xl">Cancer Fingerprints</span>
-            </a>
-            <p className="mt-4 leading-relaxed text-muted">
-              Built by Prithviraj Dasgupta, MSc Cancer Biology &amp; Therapeutics. Code under the MIT licence.
-              Research and education only, not a medical device.
-            </p>
-            <div className="mt-5 flex gap-2">
-              <a
-                className="press inline-flex h-10 items-center rounded-lg border border-line px-3.5 font-semibold text-ink hover:border-white/25 hover:bg-white/5 pointer-coarse:h-11"
-                href={REPO}
-              >
-                Source on GitHub
-              </a>
-              <a
-                className="press inline-flex h-10 items-center rounded-lg px-3.5 font-semibold text-muted hover:text-ink pointer-coarse:h-11"
-                href="#"
-              >
-                Back to top ↑
-              </a>
-            </div>
-          </div>
-          <div className="space-y-3 text-xs leading-relaxed text-dim md:pt-1">
-            <p>
-              <span className="text-muted">Data:</span> TCGA open-access somatic mutations via the NCI Genomic Data
-              Commons (GRCh38, exome).
-            </p>
-            <p>
-              <span className="text-muted">Signatures:</span> COSMIC v3.4, Sondka et al. 2024 (Nucleic Acids Res
-              52:D1210); Alexandrov et al. 2020 (Nature 578:94).
-            </p>
-            <p>
-              <span className="text-muted">Fitting:</span> non-negative least squares, a refit to a published
-              reference, not a machine-learning model.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
@@ -202,14 +80,3 @@ function Fact({ term, value, wide }: { term: string; value: React.ReactNode; wid
   );
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <li className="border-t border-line pt-5">
-      <span aria-hidden="true" className="font-serif text-3xl leading-none text-dim tabular-nums">
-        {n}
-      </span>
-      <h3 className="mt-4 font-semibold">{title}</h3>
-      <p className="mt-2 leading-relaxed text-muted">{children}</p>
-    </li>
-  );
-}

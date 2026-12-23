@@ -50,7 +50,7 @@ export function Spectrum({ channels, counts }: { channels: string[]; counts: num
         ))}
         <line x1={0} x2={W} y1={H - 0.5} y2={H - 0.5} stroke="var(--line)" vectorEffect="non-scaling-stroke" />
       </svg>
-      <figcaption className="mt-3 text-xs leading-relaxed text-muted">
+      <figcaption className="mt-3 text-sm leading-relaxed text-muted md:text-xs">
         96 mutation types, each read with the letters on either side. Taller bar means more of this tumour&apos;s
         mutations.
       </figcaption>
