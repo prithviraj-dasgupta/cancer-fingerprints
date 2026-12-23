@@ -6,7 +6,8 @@ import { useId, type ReactNode } from "react";
  */
 export const DEFINITIONS = {
   cosmic:
-    "COSMIC is a public catalogue of the mutation patterns that researchers have linked to specific processes. It is the reference set every tumour here is compared with.",
+    "COSMIC is a large database of mutations found in cancers, run by the Wellcome Sanger Institute. It includes a catalogue of known mutation patterns, some with a known cause and some without. That catalogue is the reference used here.",
+  sbs: "SBS stands for single-base substitution: one DNA letter swapped for another. The number is the name of a specific pattern in the COSMIC catalogue.",
   fit: "How closely the mix of known patterns rebuilds this tumour's own mutation pattern, on a scale from 0 to 1 (a cosine similarity). 1 would be a perfect rebuild; we flag anything under 0.90.",
   exome:
     "Only the protein-coding parts of the genes were sequenced, not the whole genome. Patterns are compared on that same part of the DNA.",

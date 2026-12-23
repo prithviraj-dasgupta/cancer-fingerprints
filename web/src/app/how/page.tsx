@@ -92,7 +92,7 @@ export default function How() {
                 <ul className="mt-3 divide-y divide-line border-y border-line leading-relaxed text-muted [&>li]:py-3">
                   <li>It matches a tumour to known patterns. It cannot find new ones.</li>
                   <li>
-                    Patterns of unknown cause (SBS5, SBS40a) and look-alike patterns can swap shares with each
+                    Patterns of unknown cause (<Term def="sbs">SBS5</Term>, SBS40a) and look-alike patterns can swap shares with each
                     other, so they are grouped and labelled.
                   </li>
                   <li>
