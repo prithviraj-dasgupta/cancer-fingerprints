@@ -1,6 +1,7 @@
 import { bowelDots, lungDots, melanomaDots } from "@/lib/findings";
 import type { Gallery } from "@/lib/types";
 import { GROUP_COLOURS } from "@/lib/palette";
+import { Odometer, Stagger } from "./Motion";
 import { StripPlot } from "./StripPlot";
 
 const pc = (x: number) => `${Math.round(100 * x)}%`;
@@ -13,9 +14,10 @@ export default function Findings({ g }: { g: Gallery }) {
   const melLow = mel.filter((d) => d.x <= 0.5).length;
   const v = g.validation;
   return (
-    <div className="mt-10 grid gap-6 lg:grid-cols-3">
+    <Stagger className="mt-12 grid gap-5 lg:grid-cols-3">
       <Card
         kicker="Lung cancer"
+        dot={GROUP_COLOURS.tobacco}
         title="Smokers' tumours carry more of the tobacco pattern"
         plot={
           <StripPlot
@@ -28,9 +30,9 @@ export default function Findings({ g }: { g: Gallery }) {
         axis="Share of mutations matching the tobacco pattern (SBS4)"
       >
         <p>
-          Median {pc(v.lung.median1)} in smokers against {pc(v.lung.median2)} in never-smokers. Pick one of each at
+          Median <Odometer value={pc(v.lung.median1)} /> in smokers against <Odometer value={pc(v.lung.median2)} /> in never-smokers. Pick one of each at
           random and the smoker has the higher tobacco share about {pc(v.lung.effect)} of the time (AUC{" "}
-          {auc(v.lung.effect)}, 95% CI {auc(v.lung.ci_low)} to {auc(v.lung.ci_high)}).
+          <Odometer value={auc(v.lung.effect)} />, 95% CI {auc(v.lung.ci_low)} to {auc(v.lung.ci_high)}).
         </p>
         <p className="mt-3 text-muted">
           Not clean-cut: {lung.neverHigh} of {lung.neverN} never-smokers also show a tobacco share above 25%.
@@ -41,6 +43,7 @@ export default function Findings({ g }: { g: Gallery }) {
 
       <Card
         kicker="Skin melanoma"
+        dot={GROUP_COLOURS.uv}
         title="Sunlight dominates almost every melanoma"
         plot={
           <StripPlot
@@ -53,7 +56,7 @@ export default function Findings({ g }: { g: Gallery }) {
         axis="Share of mutations matching the UV-light patterns (SBS7a to d)"
       >
         <p>
-          The UV patterns explain a median {pc(v.mel.median)} of the mutations, and more than half of them in{" "}
+          The UV patterns explain a median <Odometer value={pc(v.mel.median)} /> of the mutations, and more than half of them in{" "}
           {mel.length - melLow} of {mel.length} tumours.
         </p>
         <p className="mt-3 text-muted">
@@ -64,6 +67,7 @@ export default function Findings({ g }: { g: Gallery }) {
 
       <Card
         kicker="Bowel cancer"
+        dot={GROUP_COLOURS.mmr}
         title="A broken spell-checker leaves its own pattern"
         plot={
           <StripPlot
@@ -76,7 +80,7 @@ export default function Findings({ g }: { g: Gallery }) {
         axis="Share of mutations matching mismatch-repair patterns (SBS6, 14, 15, 20, 26, 44)"
       >
         <p>
-          Median {pc(v.crc.median1)} in MSI tumours against {pc(v.crc.median2)} in MSS (AUC {auc(v.crc.effect)},
+          Median <Odometer value={pc(v.crc.median1)} /> in MSI tumours against <Odometer value={pc(v.crc.median2)} /> in MSS (AUC <Odometer value={auc(v.crc.effect)} />,
           95% CI {auc(v.crc.ci_low)} to {auc(v.crc.ci_high)}).
         </p>
         <p className="mt-3 text-muted">
@@ -84,30 +88,37 @@ export default function Findings({ g }: { g: Gallery }) {
           not true repair defects. MSI status is a bioinformatic call, not a clinical test.
         </p>
       </Card>
-    </div>
+    </Stagger>
   );
 }
 
 function Card({
   kicker,
+  dot,
   title,
   plot,
   axis,
   children,
 }: {
   kicker: string;
+  dot: string;
   title: string;
   plot: React.ReactNode;
   axis: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="flex flex-col rounded-2xl border border-line bg-surface p-5">
-      <p className="text-sm font-semibold tracking-wide text-dim uppercase">{kicker}</p>
-      <h3 className="mt-1 text-xl leading-snug font-bold tracking-tight">{title}</h3>
-      <div className="mt-4">{plot}</div>
-      <p className="mt-1 text-xs text-muted">{axis}</p>
-      <div className="mt-4 text-sm leading-relaxed">{children}</div>
+    <section className="flex flex-col rounded-2xl border border-line bg-paper p-5 md:p-6">
+      <p className="flex items-center gap-2 text-sm font-medium text-muted">
+        <span aria-hidden="true" className="size-2 rounded-full" style={{ background: dot }} />
+        {kicker}
+      </p>
+      <h3 className="mt-3 font-serif text-[1.55rem] leading-[1.12] font-normal tracking-[-0.015em] text-balance">
+        {title}
+      </h3>
+      <div className="mt-5">{plot}</div>
+      <p className="mt-2 text-sm leading-relaxed text-dim md:text-xs">{axis}</p>
+      <div className="mt-5 border-t border-line pt-5 text-sm leading-relaxed">{children}</div>
     </section>
   );
 }

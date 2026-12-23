@@ -13,6 +13,9 @@
   --line: rgba(255, 255, 255, 0.12);
   --chip: rgba(255, 255, 255, 0.04);
   --gutter: clamp(16px, 2.6vw, 28px);
+  /* one set of curves for the whole page */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --paper: var(--bg);
   --surface: var(--bg-2);
@@ -43,8 +46,26 @@
 }
 
 html {
+  background: var(--bg); /* iOS overscroll and the area under the home bar stay page-coloured */
   scroll-behavior: smooth;
   color-scheme: dark;
+  /* phone basics: no grey flash on tap, no font inflation in landscape */
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* taps fire at once (no double-tap-zoom wait), and holding a control doesn't select its label */
+button,
+a,
+summary,
+[role="tab"] {
+  touch-action: manipulation;
+}
+button,
+summary,
+[role="tab"] {
+  -webkit-user-select: none;
+  user-select: none;
 }
 
 body {
@@ -60,18 +81,181 @@ body {
   border-radius: 6px;
 }
 
-@keyframes fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
+/*
+ * Explorer bars. The width is a scaleX set inline, so picking another tumour morphs every bar to its
+ * new length instead of swapping. They start at 0 until their list first scrolls into view.
+ */
+.bar-fill {
+  transform-origin: left;
+  transition: transform 700ms var(--ease-out);
+}
+[data-armed]:not([data-run]) .bar-fill {
+  transform: scaleX(0) !important;
+}
+@starting-style {
+  .bar-fill {
+    transform: scaleX(0) !important;
   }
 }
 
-.bar-fill {
-  transform-origin: left;
-  animation: fill 500ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+/* the 96-channel fingerprint: each bar is a scaleY from the baseline, so it grows and morphs too */
+.spec-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 650ms var(--ease-out);
+  transition-delay: calc(var(--i) * 3ms);
+}
+[data-armed]:not([data-run]) .spec-bar {
+  transform: scaleY(0) !important;
+}
+
+/* text that changes with the tumour fades in rather than snapping */
+.swap {
+  animation: swap-in 420ms var(--ease-out) both;
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
+/* press feedback: the control dips the instant a finger or mouse goes down */
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* tumour-kind tabs: a white copy of the row, clipped to the active tab, slides between them */
+.tabs-scroll {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gutter-x), #000 calc(100% - var(--gutter-x)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--gutter-x), #000 calc(100% - var(--gutter-x)), transparent);
+}
+.tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+.tab-overlay {
+  opacity: 0;
+}
+[data-ready] > .tab-overlay {
+  opacity: 1;
+}
+[data-anim] > .tab-overlay {
+  transition: clip-path 380ms var(--ease-out);
+}
+/* once the sliding copy is measured, every real tab draws unselected beneath it */
+[data-ready] > .tab[aria-selected="true"] {
+  border-color: var(--line);
+  background: var(--chip);
+  color: var(--muted);
+}
+
+/* summary chevron instead of the browser's triangle */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.chev {
+  transition: transform 220ms var(--ease-out);
+}
+details[open] .chev {
+  transform: rotate(90deg);
+}
+
+/* ------------------------------------------------- scroll motion (Motion.tsx) -- */
+/* Server HTML shows the final state; data-armed rewinds it, data-run plays it. */
+
+.odo {
+  position: relative;
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+.odo-size {
+  visibility: hidden;
+}
+.odo-roll {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  white-space: pre;
+}
+.odo-col {
+  display: block;
+  height: 1lh;
+  overflow: hidden;
+}
+.odo-stack {
+  display: block;
+  transform: translateY(calc(var(--d) * -10%));
+}
+.odo-stack > span {
+  display: block;
+  height: 1lh;
+}
+.odo[data-armed]:not([data-run]) .odo-stack {
+  transform: translateY(0);
+}
+.odo[data-run] .odo-stack {
+  transition: transform 850ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition-delay: calc(var(--i) * 35ms);
+}
+
+.reveal[data-armed]:not([data-run]) {
+  opacity: 0;
+  transform: translateY(14px);
+}
+.reveal[data-run] {
+  transition:
+    opacity 600ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* children enter one after another; delays shrink as the list goes on so long lists never drag */
+.stagger[data-armed]:not([data-run]) > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.stagger[data-run] > * {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+}
+.stagger[data-run] > :nth-child(2) {
+  transition-delay: 70ms;
+}
+.stagger[data-run] > :nth-child(3) {
+  transition-delay: 130ms;
+}
+.stagger[data-run] > :nth-child(4) {
+  transition-delay: 180ms;
+}
+.stagger[data-run] > :nth-child(n + 5) {
+  transition-delay: 220ms;
+}
+
+.dc {
+  position: relative;
+}
+.dc[data-s] {
+  color: transparent;
+}
+/* the stand-in box always exists (empty when resolved): adding or removing it would re-kern the line */
+.dc::after {
+  content: attr(data-s);
+  position: absolute;
+  inset: 0; /* left-aligned: the stand-in letter starts where the real one does */
+  color: var(--haem);
 }
 
 /* ------------------------------------------------------------- hero -- */
@@ -133,8 +317,9 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 14px var(--gutter);
-  height: 64px;
+  /* clear the notch when installed full screen on a phone */
+  padding: calc(14px + env(safe-area-inset-top, 0px)) var(--gutter) 14px;
+  height: calc(64px + env(safe-area-inset-top, 0px));
 }
 .hero .brand {
   display: flex;
@@ -169,8 +354,10 @@ body {
   color: var(--muted);
   transition: color 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .links a:hover {
   color: var(--ink);
+}
 }
 .hero .right {
   display: flex;
@@ -191,9 +378,11 @@ body {
     background 0.2s,
     border-color 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .ask:hover {
   background: rgba(255, 255, 255, 0.08);
   border-color: rgba(255, 255, 255, 0.22);
+}
 }
 .hero .icon-btn {
   width: 36px;
@@ -203,15 +392,17 @@ body {
   border-radius: 8px;
   transition: background 0.2s;
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .icon-btn:hover {
   background: rgba(255, 255, 255, 0.06);
+}
 }
 .hero .menu {
   display: none;
 }
 .hero .menu-panel {
   position: absolute;
-  top: 58px;
+  top: calc(58px + env(safe-area-inset-top, 0px));
   right: var(--gutter);
   display: flex;
   flex-direction: column;
@@ -228,9 +419,11 @@ body {
   font-size: 15px;
   color: var(--muted);
 }
+@media (hover: hover) and (pointer: fine) {
 .hero .menu-panel a:hover {
   color: var(--ink);
   background: rgba(255, 255, 255, 0.06);
+}
 }
 
 .hero .copy {
@@ -275,136 +468,78 @@ body {
 .hero .lede span {
   display: block;
 }
-.hero .tabs {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  font-size: 15px;
-  margin-bottom: 14px;
-}
-.hero .tab-wrap {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.hero .tab {
-  color: var(--muted);
-  padding: 2px 0;
-  transition: color 0.2s;
-}
-.hero .tab:hover {
-  color: var(--ink);
-}
-.hero .tab[aria-selected="true"] {
-  color: var(--ink);
-}
-.hero .dot {
-  color: var(--dim);
-  font-size: 11px;
-}
-.hero .cmd {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  max-width: 440px;
-  padding-top: 14px;
-  font-size: 15px;
-  line-height: 1.5;
-}
-.hero .cmd::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 1px;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0.08) 70%, transparent);
-}
-.hero .cmd-text {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  transition:
-    opacity 0.18s,
-    transform 0.18s;
-}
-.hero .cmd-text.swap {
-  opacity: 0;
-  transform: translateY(3px);
-}
-.hero .copy-btn {
-  flex: none;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-  border-radius: 7px;
-  color: var(--dim);
-  transition:
-    color 0.2s,
-    background 0.2s;
-}
-.hero .copy-btn > svg {
-  grid-area: 1 / 1;
-}
-.hero .copy-btn:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.06);
-}
-.hero .copy-btn .ok {
-  opacity: 0;
-}
-.hero .copy-btn.done .ok {
-  opacity: 1;
-}
-.hero .copy-btn.done .cp {
-  opacity: 0;
-}
 .hero .note {
   margin-top: 22px;
-  font-size: 13px;
+  font-size: 16px; /* same size as the button: the hero keeps to three text sizes */
   color: var(--muted);
 }
-.hero .tilt-btn {
-  align-self: flex-start;
-  margin-top: 14px;
-  padding: 8px 14px;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(255, 255, 255, 0.06);
-  color: var(--ink);
-  font-size: 13px;
-  cursor: pointer;
-}
-.hero .key {
-  margin-top: 14px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: var(--muted);
-  max-width: 420px;
-}
-.hero .key-swatches {
+/* the one action in the hero: a solid button, then an optional round tilt toggle beside it */
+.hero .cta-row {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-bottom: 4px;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.02em;
+  align-items: center;
+  gap: 10px;
 }
-.hero .key-chip {
+.hero .cta {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  color: var(--ink);
-  opacity: 0.85;
+  gap: 10px;
+  height: 48px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 16px;
+  font-weight: 600;
+  text-shadow: none;
+  transition:
+    background 0.2s ease,
+    transform 160ms var(--ease-out);
 }
-.hero .key-chip i {
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  display: inline-block;
+.hero .cta svg {
+  transition: transform 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .hero .cta:hover {
+    background: #fff;
+  }
+  .hero .cta:hover svg {
+    transform: translateY(2px);
+  }
+}
+.hero .cta:active {
+  transform: scale(0.97);
+}
+.hero .tilt-btn {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(21, 21, 23, 0.5);
+  color: var(--ink);
+  transition: transform 160ms var(--ease-out);
+}
+.hero .tilt-btn:active {
+  transform: scale(0.95);
+}
+
+/* /how: the same top bar without the full-screen hero */
+.hero.hero-bar {
+  min-height: 0;
+  overflow: visible;
+  z-index: 10;
+  border-bottom: 1px solid var(--line);
+}
+
+/* page-to-page: the new page fades in (opacity only, so nothing shifts) */
+.page-in {
+  animation: page-in 320ms var(--ease-out) both;
+}
+@keyframes page-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .hero .rise {
@@ -466,18 +601,6 @@ body {
   }
   .hero {
     min-height: max(100svh, 720px);
-  }
-}
-@media (max-width: 420px) {
-  .hero .tabs {
-    font-size: 14px;
-    gap: 6px;
-  }
-  .hero .tab-wrap {
-    gap: 6px;
-  }
-  .hero .cmd {
-    font-size: 14px;
   }
 }
 
@@ -565,5 +688,93 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero .still .sheen {
     animation: none;
+  }
+}
+
+/* Fingers need ~44px targets. The hero's small controls grow on touch screens only. */
+@media (pointer: coarse) {
+  .hero .icon-btn {
+    width: 44px;
+    height: 44px;
+  }
+}
+.hero .ask,
+.hero .icon-btn {
+  transition-property: background, border-color, color, transform;
+  transition-duration: 0.2s, 0.2s, 0.2s, 160ms;
+  transition-timing-function: ease, ease, ease, var(--ease-out);
+}
+.hero .ask:active,
+.hero .icon-btn:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .swap,
+  .page-in {
+    animation: none;
+  }
+  .bar-fill,
+  .spec-bar,
+  [data-anim] > .tab-overlay {
+    transition: none;
+  }
+}
+
+/* jargon terms (Term.tsx): a dotted underline that opens a definition card */
+.term {
+  display: inline;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-decoration-color: var(--dim);
+  text-underline-offset: 3px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+.term-pop {
+  position: fixed;
+  inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
+  margin: 0 auto;
+  max-width: 380px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(27, 27, 30, 0.96);
+  backdrop-filter: blur(12px);
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.55;
+  text-align: left;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+@starting-style {
+  .term-pop:popover-open {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+.term-pop:not(:popover-open) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .term-pop {
+    transition: none;
   }
 }
