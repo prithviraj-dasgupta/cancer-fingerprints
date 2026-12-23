@@ -13,6 +13,9 @@
   --line: rgba(255, 255, 255, 0.12);
   --chip: rgba(255, 255, 255, 0.04);
   --gutter: clamp(16px, 2.6vw, 28px);
+  /* one set of curves for the whole page */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
 
   --paper: var(--bg);
   --surface: var(--bg-2);
@@ -43,6 +46,7 @@
 }
 
 html {
+  background: var(--bg); /* iOS overscroll and the area under the home bar stay page-coloured */
   scroll-behavior: smooth;
   color-scheme: dark;
   /* phone basics: no grey flash on tap, no font inflation in landscape */
@@ -77,22 +81,96 @@ body {
   border-radius: 6px;
 }
 
-@keyframes fill {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
+/*
+ * Explorer bars. The width is a scaleX set inline, so picking another tumour morphs every bar to its
+ * new length instead of swapping. They start at 0 until their list first scrolls into view.
+ */
+.bar-fill {
+  transform-origin: left;
+  transition: transform 700ms var(--ease-out);
+}
+[data-armed]:not([data-run]) .bar-fill {
+  transform: scaleX(0) !important;
+}
+@starting-style {
+  .bar-fill {
+    transform: scaleX(0) !important;
   }
 }
 
-.bar-fill {
-  transform-origin: left;
-  animation: fill 800ms cubic-bezier(0.23, 1, 0.32, 1) both;
+/* the 96-channel fingerprint: each bar is a scaleY from the baseline, so it grows and morphs too */
+.spec-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  transition: transform 650ms var(--ease-out);
+  transition-delay: calc(var(--i) * 3ms);
 }
-/* the cause bars wait until their list scrolls into view (see useRunOnView) */
-[data-armed]:not([data-run]) .bar-fill {
-  animation-play-state: paused;
+[data-armed]:not([data-run]) .spec-bar {
+  transform: scaleY(0) !important;
+}
+
+/* text that changes with the tumour fades in rather than snapping */
+.swap {
+  animation: swap-in 420ms var(--ease-out) both;
+}
+@keyframes swap-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+}
+
+/* press feedback: the control dips the instant a finger or mouse goes down */
+.press {
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease,
+    opacity 160ms ease;
+}
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* tumour-kind tabs: a white copy of the row, clipped to the active tab, slides between them */
+.tabs-scroll {
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gutter-x), #000 calc(100% - var(--gutter-x)), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 var(--gutter-x), #000 calc(100% - var(--gutter-x)), transparent);
+}
+.tabs-scroll::-webkit-scrollbar {
+  display: none;
+}
+.tab-overlay {
+  opacity: 0;
+}
+[data-ready] > .tab-overlay {
+  opacity: 1;
+}
+[data-anim] > .tab-overlay {
+  transition: clip-path 380ms var(--ease-out);
+}
+/* once the sliding copy is measured, every real tab draws unselected beneath it */
+[data-ready] > .tab[aria-selected="true"] {
+  border-color: var(--line);
+  background: var(--chip);
+  color: var(--muted);
+}
+
+/* summary chevron instead of the browser's triangle */
+summary {
+  list-style: none;
+}
+summary::-webkit-details-marker {
+  display: none;
+}
+.chev {
+  transition: transform 220ms var(--ease-out);
+}
+details[open] .chev {
+  transform: rotate(90deg);
 }
 
 /* ------------------------------------------------- scroll motion (Motion.tsx) -- */
@@ -141,6 +219,29 @@ body {
   transition:
     opacity 600ms cubic-bezier(0.23, 1, 0.32, 1),
     transform 600ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* children enter one after another; delays shrink as the list goes on so long lists never drag */
+.stagger[data-armed]:not([data-run]) > * {
+  opacity: 0;
+  transform: translateY(16px);
+}
+.stagger[data-run] > * {
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+}
+.stagger[data-run] > :nth-child(2) {
+  transition-delay: 70ms;
+}
+.stagger[data-run] > :nth-child(3) {
+  transition-delay: 130ms;
+}
+.stagger[data-run] > :nth-child(4) {
+  transition-delay: 180ms;
+}
+.stagger[data-run] > :nth-child(n + 5) {
+  transition-delay: 220ms;
 }
 
 .dc {
@@ -676,5 +777,33 @@ body {
   .hero .copy-btn {
     width: 44px;
     height: 44px;
+  }
+}
+
+/* hero controls get the same press dip as the rest of the page */
+.hero .ask,
+.hero .icon-btn,
+.hero .copy-btn {
+  transition-property: background, border-color, color, transform;
+  transition-duration: 0.2s, 0.2s, 0.2s, 160ms;
+  transition-timing-function: ease, ease, ease, var(--ease-out);
+}
+.hero .ask:active,
+.hero .icon-btn:active,
+.hero .copy-btn:active {
+  transform: scale(0.95);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .swap {
+    animation: none;
+  }
+  .bar-fill,
+  .spec-bar,
+  [data-anim] > .tab-overlay {
+    transition: none;
   }
 }

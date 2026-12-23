@@ -65,6 +65,26 @@ export function Odometer({ value }: { value: string }) {
   );
 }
 
+/** A group whose children fade and rise into place one after another, once, when it scrolls into view. */
+export function Stagger({
+  as = "div",
+  className,
+  children,
+}: {
+  as?: "div" | "ol" | "ul" | "dl";
+  className?: string;
+  children: ReactNode;
+}) {
+  const ref = useRef<HTMLElement>(null);
+  useRunOnView(ref);
+  const Tag = as as "div";
+  return (
+    <Tag ref={ref as RefObject<HTMLDivElement>} className={`stagger ${className ?? ""}`}>
+      {children}
+    </Tag>
+  );
+}
+
 /** A section heading that fades and rises into place once. */
 export function RevealHeading({ className, children }: { className?: string; children: ReactNode }) {
   const ref = useRef<HTMLHeadingElement>(null);
