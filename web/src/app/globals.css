@@ -9,7 +9,7 @@
   --bg-2: #1b1b1e;
   --ink: #ededed;
   --muted: #a1a1a1;
-  --dim: #6e6e73;
+  --dim: #8b8b91; /* at least 4.5:1 on both page backgrounds */
   --line: rgba(255, 255, 255, 0.12);
   --chip: rgba(255, 255, 255, 0.04);
   --gutter: clamp(16px, 2.6vw, 28px);
@@ -579,12 +579,7 @@ details[open] .chev {
     gap: 14px;
   }
 }
-@media (max-width: 1100px) {
-  .hero .links a:nth-child(n + 3) {
-    display: none;
-  }
-}
-@media (max-width: 820px) {
+@media (max-width: 819px) {
   .hero .links,
   .hero .ask {
     display: none;
@@ -675,14 +670,32 @@ details[open] .chev {
     padding-bottom: 48px;
   }
 }
-@media not ((pointer: fine) and (min-width: 820px)) and (min-width: 700px) {
-  /* tablets: a narrower shot, so it doesn't fill the whole screen */
+@media (min-width: 700px) and (not ((pointer: fine) and (min-width: 820px))) {
+  /* tablets: a smaller shot, sized to the height too, so the button is on screen in landscape */
   .hero .still {
-    width: 90vw;
-    left: 5vw;
+    width: min(90vw, 100svh);
+    left: calc((100vw - min(90vw, 100svh)) / 2);
+    /* its sides are on screen here, so the light fades out before the picture's edge */
+    -webkit-mask-image: radial-gradient(ellipse 50% 56% at 50% 52%, #000 45%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 56% at 50% 52%, #000 45%, transparent 100%);
   }
   .hero .copy {
-    padding-top: 52vw;
+    padding-top: min(52vw, 44svh);
+  }
+}
+@media (orientation: landscape) and (max-height: 500px) and (not ((pointer: fine) and (min-width: 820px))) {
+  /* a phone on its side: words on the left, prism on the right */
+  .hero {
+    min-height: 100svh;
+  }
+  .hero .still {
+    top: 24px;
+    left: 42vw;
+    width: 58vw;
+  }
+  .hero .copy {
+    padding-top: 0;
+    padding-bottom: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -696,6 +709,9 @@ details[open] .chev {
   .hero .icon-btn {
     width: 44px;
     height: 44px;
+  }
+  .hero .links a {
+    padding: 13px 0;
   }
 }
 .hero .ask,
