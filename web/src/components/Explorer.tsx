@@ -57,7 +57,11 @@ export default function Explorer() {
   const [preset, setPreset] = useState(PRESETS[0].key);
   const [id, setId] = useState<string | null>(null);
 
+  // Next keeps this page mounted but hidden while the visitor is on /how, and runs effects again when they
+  // come back. Load once, so the tumour they were looking at is still there.
+  const settled = useRef(false);
   useEffect(() => {
+    if (settled.current) return;
     let live = true;
     fetch("/gallery.json")
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
@@ -77,6 +81,7 @@ export default function Explorer() {
           );
           setId(pickRandom(clear).id);
         }
+        settled.current = true;
         setData(d);
       })
       .catch(() => live && setError(true));
@@ -87,9 +92,12 @@ export default function Explorer() {
 
   // arriving from /how at /#findings: the browser scrolled before the gallery filled in above it, so go again
   const loaded = data !== null;
+  const scrolled = useRef(false);
   useEffect(() => {
+    if (!loaded || scrolled.current) return;
+    scrolled.current = true;
     const target = window.location.hash.slice(1);
-    if (loaded && target && target !== "explore") document.getElementById(target)?.scrollIntoView();
+    if (target && target !== "explore") document.getElementById(target)?.scrollIntoView();
   }, [loaded]);
 
   const pool = useMemo(() => {
