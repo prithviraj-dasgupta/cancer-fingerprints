@@ -521,6 +521,10 @@ export class Glass {
     this.copyMat.dispose();
     this.lightTex.dispose();
     this.rt.dispose();
+    // the canvas keeps its context, and the next renderer on it expects WebGL's default upload settings
+    const gl = this.renderer.getContext();
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
     this.renderer.dispose();
   }
 }

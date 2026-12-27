@@ -20,11 +20,11 @@ export function Spectrum(props: { channels: string[]; counts: number[] }) {
   const best = frac.indexOf(Math.max(...frac));
   return (
     <figure>
-      <div className="grid grid-cols-6 gap-1" aria-hidden="true">
+      <div className="grid grid-cols-6" aria-hidden="true">
         {SUB_ORDER.map((s) => (
           <span
             key={s}
-            className="rounded-[4px] py-0.5 text-center text-[11px] font-bold text-[#151517] tabular-nums"
+            className="mx-px rounded-[4px] py-0.5 text-center text-[11px] font-bold text-[#151517] tabular-nums"
             style={{ background: SUB_COLOURS[s] }}
           >
             {s}
