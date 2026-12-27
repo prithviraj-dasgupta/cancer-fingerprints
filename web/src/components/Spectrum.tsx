@@ -1,11 +1,15 @@
 import { SUB_COLOURS, SUB_ORDER } from "@/lib/palette";
+import { plotOrder } from "@/lib/spectrum";
 
 /**
  * The 96-channel profile: every mutation sorted by the letter change and its two neighbours.
  * Labels and caption are HTML so they stay readable on a phone; the bars stretch to any width.
  * Each bar is a scaleY from the baseline, so a new tumour morphs the chart instead of redrawing it.
  */
-export function Spectrum({ channels, counts }: { channels: string[]; counts: number[] }) {
+export function Spectrum(props: { channels: string[]; counts: number[] }) {
+  const order = plotOrder(props.channels);
+  const channels = order.map((i) => props.channels[i]);
+  const counts = order.map((i) => props.counts[i]);
   const total = counts.reduce((a, b) => a + b, 0) || 1;
   const frac = counts.map((c) => c / total);
   const max = Math.max(...frac, 0.01);
