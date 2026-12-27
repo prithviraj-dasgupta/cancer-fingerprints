@@ -74,28 +74,34 @@ export default function PrismHero() {
     setAskTilt(false);
   };
 
+  // Live 3D or still, kept in step with the window: resizing across the breakpoint swaps one for the other
   useEffect(() => {
-    if (!window.matchMedia(LIVE_QUERY).matches) {
-      // a client-only capability check, so it has to run after hydration
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setStill(true);
-      return;
-    }
+    const live = window.matchMedia(LIVE_QUERY);
     let stop: (() => void) | undefined;
-    let cancelled = false;
-    import("./prism/engine")
-      .then(({ startPrism }) =>
-        startPrism({ stage: stage.current!, gl: gl.current!, fx: fx.current!, copy: copyRef.current }),
-      )
-      .then((s) => {
-        if (cancelled) s();
-        else stop = s;
-      })
-      .catch(() => {
-        /* the page still works without the animation */
-      });
+    let run = 0;
+    const sync = () => {
+      const mine = ++run;
+      stop?.();
+      stop = undefined;
+      setStill(!live.matches);
+      if (!live.matches) return;
+      import("./prism/engine")
+        .then(({ startPrism }) =>
+          startPrism({ stage: stage.current!, gl: gl.current!, fx: fx.current!, copy: copyRef.current }),
+        )
+        .then((s) => {
+          if (mine === run) stop = s;
+          else s();
+        })
+        .catch(() => {
+          /* the page still works without the animation */
+        });
+    };
+    sync();
+    live.addEventListener("change", sync);
     return () => {
-      cancelled = true;
+      run++;
+      live.removeEventListener("change", sync);
       stop?.();
     };
   }, []);

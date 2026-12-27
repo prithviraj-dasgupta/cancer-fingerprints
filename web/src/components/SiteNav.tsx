@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCollapsible } from "@astryxdesign/core/Collapsible";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { Logo } from "./Logo";
 
 import { REPO } from "@/lib/ui";
@@ -20,15 +20,21 @@ export function SiteNav() {
     isCollapsible: { defaultIsOpen: false },
   });
 
+  const bar = useRef<HTMLElement>(null);
   useEffect(() => {
     if (!menu) return;
     const close = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    const outside = (e: PointerEvent) => !bar.current?.contains(e.target as Node) && setMenu(false);
     window.addEventListener("keydown", close);
-    return () => window.removeEventListener("keydown", close);
+    window.addEventListener("pointerdown", outside);
+    return () => {
+      window.removeEventListener("keydown", close);
+      window.removeEventListener("pointerdown", outside);
+    };
   }, [menu, setMenu]);
 
   return (
-    <header className="nav">
+    <header className="nav" ref={bar}>
       <div className="brand">
         <Link href="/" aria-label="Cancer Fingerprints, home" className="brand-mark">
           <Logo size={24} mono />

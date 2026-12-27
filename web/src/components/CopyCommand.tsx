@@ -22,7 +22,7 @@ export function CopyCommand({ text }: { text: string }) {
   };
   return (
     <div className="mt-6 flex items-center gap-2 rounded-xl border border-line bg-surface py-1.5 pr-1.5 pl-4">
-      <code ref={code} className="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap text-ink [scrollbar-width:none]">
+      <code ref={code} tabIndex={0} className="min-w-0 flex-1 overflow-x-auto font-mono text-sm whitespace-nowrap text-ink [scrollbar-width:none]">
         <span aria-hidden="true" className="text-dim select-none">$ </span>
         <span>{text}</span>
       </code>
