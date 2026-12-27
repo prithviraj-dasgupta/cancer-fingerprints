@@ -103,6 +103,7 @@ from __future__ import annotations
 
 import gzip
 import logging
+import zlib
 from pathlib import Path
 from typing import Literal, get_args
 
@@ -219,22 +220,26 @@ def read_maf(path: str | Path) -> pd.DataFrame:
     gz = _is_gzip(path)
     opener = gzip.open if gz else open
     n_comment = 0
-    with opener(path, "rt", encoding="utf-8") as fh:
-        for line in fh:
-            if not line.startswith("#"):
-                break
-            n_comment += 1
-    df = pd.read_csv(
-        path,
-        sep="\t",
-        skiprows=n_comment,
-        dtype=str,
-        keep_default_na=False,
-        na_values=[""],
-        compression="gzip" if gz else None,
-        encoding="utf-8",
-        low_memory=False,
-    )
+    try:
+        # utf-8-sig: a byte-order mark (files re-saved on Windows) must not hide the first "#"
+        with opener(path, "rt", encoding="utf-8-sig") as fh:
+            for line in fh:
+                if not line.startswith("#"):
+                    break
+                n_comment += 1
+        df = pd.read_csv(
+            path,
+            sep="\t",
+            skiprows=n_comment,
+            dtype=str,
+            keep_default_na=False,
+            na_values=[""],
+            compression="gzip" if gz else None,
+            encoding="utf-8",
+            low_memory=False,
+        )
+    except (EOFError, zlib.error, gzip.BadGzipFile) as exc:
+        raise ValueError(f"the gzip file is incomplete or damaged ({exc})") from exc
     if "Start_Position" in df.columns:
         df["Start_Position"] = pd.to_numeric(df["Start_Position"], errors="coerce").astype("Int64")
     logger.info("Read %d rows x %d columns from %s", len(df), df.shape[1], path)

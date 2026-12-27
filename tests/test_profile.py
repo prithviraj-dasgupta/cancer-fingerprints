@@ -581,3 +581,17 @@ def test_drop_summary_is_logged(caplog):
     assert "1 DBS (2 rows), 1 MNV (3+ rows)" in msg
     assert "not_snp=4" in msg and "duplicate=1" in msg
     assert "missing_position=0" in msg and "non_plus_strand=0" in msg
+
+
+def test_truncated_gzip_is_a_clear_value_error(tmp_path):
+    data = gzip.compress(FIXTURE.read_bytes())
+    broken = tmp_path / "half.maf.gz"
+    broken.write_bytes(data[: len(data) // 2])
+    with pytest.raises(ValueError, match="incomplete or damaged"):
+        read_maf(broken)
+
+
+def test_byte_order_mark_before_header_comments(tmp_path):
+    marked = tmp_path / "bom.maf"
+    marked.write_bytes(b"\xef\xbb\xbf" + FIXTURE.read_bytes())
+    pd.testing.assert_frame_equal(read_maf(marked), read_maf(FIXTURE))

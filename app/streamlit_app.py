@@ -99,10 +99,10 @@ def main() -> None:
 
     config = appcore.load_config()
     st.sidebar.header("Settings")
+    st.session_state.setdefault("cancer_type", "melanoma")
     cancer_type = st.sidebar.selectbox(
         "Cancer type",
         appcore.CANCER_TYPES,
-        index=appcore.CANCER_TYPES.index("melanoma"),
         key="cancer_type",
         help="Selects the cohort-specific set of signatures to fit (decision D7).",
     )
