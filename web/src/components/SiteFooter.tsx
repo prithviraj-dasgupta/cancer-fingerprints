@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
-import { REPO } from "@/lib/ui";
+import { LINKEDIN, REPO } from "@/lib/ui";
 
 export function SiteFooter() {
   return (
@@ -15,7 +15,13 @@ export function SiteFooter() {
             Built by Prithviraj Dasgupta, MSc Cancer Biology &amp; Therapeutics. Code under the MIT licence.
             Research and education only, not a medical device.
           </p>
-          <div className="mt-5 flex gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
+            <a
+              className="press inline-flex h-10 items-center rounded-lg border border-line px-3.5 font-semibold text-ink hover:border-white/25 hover:bg-white/5 pointer-coarse:h-11"
+              href={LINKEDIN}
+            >
+              LinkedIn
+            </a>
             <a
               className="press inline-flex h-10 items-center rounded-lg border border-line px-3.5 font-semibold text-ink hover:border-white/25 hover:bg-white/5 pointer-coarse:h-11"
               href={REPO}
@@ -42,6 +48,9 @@ export function SiteFooter() {
           <p>
             <span className="text-muted">Fitting:</span> non-negative least squares, a refit to a published
             reference, not a machine-learning model.
+          </p>
+          <p>
+            <span className="text-muted">Visits:</span> counted anonymously with Vercel Web Analytics.
           </p>
         </div>
       </div>

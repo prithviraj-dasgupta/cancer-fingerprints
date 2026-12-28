@@ -1,53 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { GROUP_COLOURS, STATUS_LABEL } from "@/lib/palette";
-import { LAYMAN, pct, percentileBelow, summarise } from "@/lib/summary";
+import { examplesOf, poolOf, PRESETS } from "@/lib/presets";
+import { LAYMAN, leadLine, pct, percentileBelow, summarise } from "@/lib/summary";
 import type { Gallery, Tumour } from "@/lib/types";
 import { Odometer, useRunOnView } from "./Motion";
 import { Spectrum } from "./Spectrum";
 import { Term } from "./Term";
 import { useCollapsible } from "@astryxdesign/core/Collapsible";
 
-interface Preset {
-  key: string;
-  title: string;
-  blurb: string;
-  pick: (t: Tumour, g: Gallery) => boolean;
-}
-
-const PRESETS: Preset[] = [
-  {
-    key: "lung-smoker",
-    title: "Lung cancer, a smoker",
-    blurb: "Lung tumours from people recorded as current smokers or recent ex-smokers.",
-    pick: (t, g) => g.cohorts[t.c].type === "lung" && t.tag === "smoker",
-  },
-  {
-    key: "lung-never",
-    title: "Lung cancer, never smoked",
-    blurb: "Lung tumours from lifelong non-smokers. Often a very different picture.",
-    pick: (t, g) => g.cohorts[t.c].type === "lung" && t.tag === "never",
-  },
-  {
-    key: "skin",
-    title: "Skin melanoma",
-    blurb: "The cancer most clearly linked to sunlight.",
-    pick: (t, g) => g.cohorts[t.c].type === "melanoma",
-  },
-  {
-    key: "bowel-msi",
-    title: "Bowel cancer, repair defect",
-    blurb: "Colon and rectal tumours flagged MSI, a sign the DNA spell-checker is broken.",
-    pick: (t) => t.tag === "MSI",
-  },
-  {
-    key: "bowel-mss",
-    title: "Bowel cancer, repair intact",
-    blurb: "Colon and rectal tumours flagged MSS, the common stable kind.",
-    pick: (t) => t.tag === "MSS",
-  },
-];
+/** Why this tumour is on screen: a clear example, a random pick, or a shared link. */
+type Source = "example" | "random" | "shared" | "missing";
 
 const pickRandom = <T,>(xs: T[]): T => xs[Math.floor(Math.random() * xs.length)];
 
@@ -56,6 +20,14 @@ export default function Explorer() {
   const [error, setError] = useState(false);
   const [preset, setPreset] = useState(PRESETS[0].key);
   const [id, setId] = useState<string | null>(null);
+  const [source, setSource] = useState<Source>("example");
+
+  /** Show a tumour the visitor asked for, and keep the address in step so refresh and share both work. */
+  const open = (next: Tumour, why: Source) => {
+    setId(next.id);
+    setSource(why);
+    window.history.replaceState(null, "", `/?t=${next.id}`);
+  };
 
   // Next keeps this page mounted but hidden while the visitor is on /how, and runs effects again when they
   // come back. Load once, so the tumour they were looking at is still there.
@@ -67,19 +39,17 @@ export default function Explorer() {
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((d: Gallery) => {
         if (!live) return;
-        // A shared link (?t=TCGA-XX-XXXX) opens that tumour; otherwise start on a random smoker.
+        // A shared link (?t=TCGA-XX-XXXX) opens that tumour; otherwise start on a clear smoker.
         const wanted = new URLSearchParams(window.location.search).get("t");
         const shared = wanted ? d.tumours.find((x) => x.id === wanted) : undefined;
         const p = shared ? PRESETS.find((x) => x.pick(shared, d)) : undefined;
         if (shared && p) {
           setPreset(p.key);
           setId(shared.id);
+          setSource("shared");
         } else {
-          // Open on a clear, well-fitted example so the first impression is typical, not an outlier.
-          const clear = d.tumours.filter(
-            (x) => PRESETS[0].pick(x, d) && x.cos >= 0.93 && (x.f.SBS4 ?? 0) >= 0.4,
-          );
-          setId(pickRandom(clear).id);
+          setId(pickRandom(examplesOf(PRESETS[0], d)).id);
+          if (wanted) setSource("missing");
         }
         settled.current = true;
         setData(d);
@@ -97,31 +67,28 @@ export default function Explorer() {
     if (!loaded || scrolled.current) return;
     scrolled.current = true;
     const target = window.location.hash.slice(1);
+    // a shared link goes straight to its tumour, unless the visitor is already on their way down
+    if (!target && source === "shared" && window.scrollY < 80)
+      document.getElementById("explore")?.scrollIntoView();
     if (target && target !== "explore") document.getElementById(target)?.scrollIntoView();
-  }, [loaded]);
+  }, [loaded, source]);
 
   const pool = useMemo(() => {
     if (!data) return [];
-    const p = PRESETS.find((x) => x.key === preset) ?? PRESETS[0];
-    return data.tumours.filter((t) => p.pick(t, data));
+    return poolOf(PRESETS.find((x) => x.key === preset) ?? PRESETS[0], data);
   }, [data, preset]);
 
-  const choose = useCallback(
-    (key: string) => {
-      if (!data) return;
-      const p = PRESETS.find((x) => x.key === key) ?? PRESETS[0];
-      const list = data.tumours.filter((t) => p.pick(t, data));
-      setPreset(key);
-      setId(pickRandom(list).id);
-    },
-    [data],
-  );
+  const choose = (key: string) => {
+    if (!data) return;
+    setPreset(key);
+    open(pickRandom(examplesOf(PRESETS.find((x) => x.key === key) ?? PRESETS[0], data)), "example");
+  };
 
   const another = () => {
     if (!pool.length) return;
     let next = pickRandom(pool);
     if (pool.length > 1) while (next.id === id) next = pickRandom(pool);
-    setId(next.id);
+    open(next, "random");
   };
 
   if (error)
@@ -140,6 +107,12 @@ export default function Explorer() {
       <Tabs value={preset} onChange={choose} />
       <p key={current.key} className="swap mt-4 text-sm text-muted">
         {current.blurb}
+      </p>
+      <p role="status" className="mt-1 text-sm text-dim">
+        {source === "example" && `This one was chosen as a clear example. “Show another” picks at random from all ${pool.length}.`}
+        {source === "random" && `Picked at random from all ${pool.length}.`}
+        {source === "shared" && `Showing the tumour in this link: ${tumour.id}.`}
+        {source === "missing" && "The tumour in that link is not in this gallery, so here is a clear example instead."}
       </p>
       <Result t={tumour} g={data} onAnother={another} poolSize={pool.length} />
     </div>
@@ -307,15 +280,10 @@ function Result({
           <p className="text-sm font-medium text-dim">What the mutations point to</p>
           <div key={`h-${t.id}`} className="swap mt-3">
             <h3 className="font-serif text-[1.6rem] leading-[1.15] font-normal tracking-[-0.015em] text-balance md:text-[1.9rem]">
-              {s.headline}
+              {leadLine(s.groups)}
             </h3>
           </div>
-          <p className="mt-4 leading-relaxed text-muted">
-            These are shares of this tumour&apos;s mutations that best match each known pattern. They
-            describe the DNA, not the person, and they are not a risk score.
-          </p>
-
-          <ul ref={bars} className="mt-7 space-y-4" aria-label="Share of mutations by likely cause">
+          <ul ref={bars} className="mt-6 space-y-4" aria-label="Share of mutations by likely cause">
             {s.groups.map(([k, v]) => (
               <li key={k}>
                 <div className="flex items-baseline justify-between gap-3 text-sm">
@@ -336,6 +304,11 @@ function Result({
               </li>
             ))}
           </ul>
+
+          <p className="mt-6 text-sm leading-relaxed text-muted">
+            These are shares of this tumour&apos;s mutations that best match each known pattern. They
+            describe the DNA, not the person, and they are not a risk score.
+          </p>
 
           <div key={`n-${t.id}`} className="swap">
             {s.lowConfidence && (

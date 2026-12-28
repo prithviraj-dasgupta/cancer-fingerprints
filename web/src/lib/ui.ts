@@ -4,3 +4,4 @@ export const LEAD = "mt-4 max-w-2xl text-lg leading-relaxed text-pretty text-mut
 export const SECTION = "mx-auto max-w-6xl px-5 py-20 md:py-28";
 
 export const REPO = "https://github.com/prithviraj-dasgupta/cancer-fingerprints";
+export const LINKEDIN = "https://www.linkedin.com/in/prithviraj-dasgupta-2a6127168";
