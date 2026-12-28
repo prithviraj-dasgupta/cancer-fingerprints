@@ -8,7 +8,7 @@ import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
  * On the client we mark the element data-armed (CSS hides or rewinds it), then data-run when it
  * first scrolls into view (CSS plays the transition). Only transform and opacity move: no layout shift.
  */
-export function useRunOnView(ref: RefObject<HTMLElement | null>, onRun?: (el: HTMLElement) => void) {
+export function useRunOnView(ref: RefObject<HTMLElement | null>, onRun?: (el: HTMLElement) => void, margin = "-10%") {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -21,13 +21,13 @@ export function useRunOnView(ref: RefObject<HTMLElement | null>, onRun?: (el: HT
         el.dataset.run = "";
         onRun?.(el);
       },
-      { rootMargin: "0px 0px -10% 0px" },
+      { rootMargin: `0px 0px ${margin} 0px` },
     );
     io.observe(el);
     return () => io.disconnect();
     // onRun is a plain callback from the caller; re-running on its identity would replay the motion
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ref]);
+  }, [ref, margin]);
 }
 
 const DIGITS = "0123456789".split("");
@@ -35,7 +35,8 @@ const DIGITS = "0123456789".split("");
 /** A number whose digits roll into place. Screen readers get the real text once. */
 export function Odometer({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
-  useRunOnView(ref);
+  // start as soon as it is on screen: a number still waiting to roll reads as a real 0%
+  useRunOnView(ref, undefined, "0px");
   const chars = value.split("");
   return (
     <span ref={ref} className="odo">
