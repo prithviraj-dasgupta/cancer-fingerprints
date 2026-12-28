@@ -52,8 +52,8 @@ export default function How() {
                 letters on either side.
               </Step>
               <Step n={2} title="Compare with known patterns">
-                Researchers have catalogued the patterns left by specific processes. This is the COSMIC reference
-                set.
+                Researchers have catalogued the patterns left by specific processes. This is the{" "}
+                <Term def="cosmic">COSMIC</Term> reference set, v3.4.
               </Step>
               <Step n={3} title="Find the best mix">
                 A standard method (non-negative least squares) finds the mix of known patterns that rebuilds the

@@ -90,3 +90,24 @@ export const LAYMAN: Record<string, string> = {
     "Most cells collect a steady trickle of mistakes as we age. Some of these have a known cause; two of them (SBS5, SBS40a) do not.",
   unknown_other: "Scientists have seen this pattern but do not yet know what causes it.",
 };
+
+/** Short names for the one-line result. The full labels stay beside the bars. */
+const SHORT: Record<string, string> = {
+  tobacco: "tobacco smoking",
+  uv: "UV light",
+  apobec: "APOBEC enzyme activity",
+  mmr: "a DNA mismatch-repair defect",
+  pole: "a DNA polymerase epsilon proofreading defect",
+  ros: "oxidative DNA damage (proposed)",
+  background: "ageing and background processes (partly unknown cause)",
+  unknown_other: "a pattern of unknown cause",
+};
+
+/** The result in one line. The exact shares are in the bars under it, so no numbers here. */
+export function leadLine(groups: [string, number][]): string {
+  const name = (k: string) => SHORT[k] ?? "a pattern with no listed cause";
+  const [first, second] = groups;
+  if (first[1] >= 0.5) return `Mostly consistent with ${name(first[0])}`;
+  if (second && first[1] - second[1] < 0.1) return `A mix, led by ${name(first[0])} and ${name(second[0])}`;
+  return `Largest share consistent with ${name(first[0])}`;
+}
