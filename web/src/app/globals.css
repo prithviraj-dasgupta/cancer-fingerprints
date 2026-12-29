@@ -347,6 +347,9 @@ h3:focus,
   }
 }
 @media (max-width: 23rem) {
+  h1 {
+    font-size: 2.25rem;
+  }
   .tour-again {
     display: none;
   }
