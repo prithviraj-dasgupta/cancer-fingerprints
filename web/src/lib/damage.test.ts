@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import gallery from "../../public/gallery.json";
 import { channelIndex, damage, HEALTHY, paint, rng, SPOTS, topSwap } from "./damage";
-import { cases, clearTumours, references, ROUNDS } from "./references";
+import { cases, clearTumours, references, ROUNDS, tallBars } from "./references";
 import { plotOrder } from "./spectrum";
 import type { Gallery } from "./types";
 
@@ -72,5 +72,16 @@ describe("the matching game", () => {
         }
       }
     });
+  });
+  it("has an honest warm-up: sunlight's tall bars stand in the grey band and smoke's stand left of it", () => {
+    for (const c of rounds[0]) {
+      const [from, to] = tallBars(c.pattern);
+      expect(to - from).toBeLessThan(16);
+      const [sunFrom, sunTo] = tallBars(refs.uv);
+      expect(sunFrom).toBeGreaterThanOrEqual(from);
+      expect(sunTo).toBeLessThanOrEqual(to);
+      const tallest = refs.tobacco.map((v, i) => [v, i]).sort((a, b) => b[0] - a[0]);
+      for (const [, at] of tallest.slice(0, 8)) expect(at).toBeLessThan(from);
+    }
   });
 });

@@ -1,5 +1,5 @@
 /** How the first-visit tour hears what the visitor does, without the page's parts knowing about the tour. */
-export type TourSignal = "start" | "tobacco" | "uv" | "background" | "match" | "miss";
+export type TourSignal = "start" | "tobacco" | "uv" | "background" | "match" | "miss" | "next";
 
 const bus = typeof window === "undefined" ? null : new EventTarget();
 

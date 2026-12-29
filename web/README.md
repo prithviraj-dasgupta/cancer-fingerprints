@@ -40,8 +40,13 @@ has one clearly best answer.
 ## The tour
 
 On a first visit, `src/components/Tour.tsx` asks for one tap at a time (damage, compare, match a tumour).
+On a phone its card moves above the print for the compare step and offers "Next tumour" itself at the end.
 It never blocks the page, can be skipped or replayed, and does not start for a shared `/?t=` link. "Seen"
 is one flag in the visitor's own browser; there are no accounts.
+
+## Challenge a friend
+
+The end of the game shares a link such as `/?beat=3`. The score is only in the link: nothing is stored.
 
 ## Rebuild the data
 

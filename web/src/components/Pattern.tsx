@@ -10,12 +10,15 @@ export function Pattern({
   bars,
   mirror,
   colour,
+  band,
   label,
   className = "",
 }: {
   bars: number[];
   mirror?: number[] | null;
   colour?: string;
+  /** first and last bar of a stretch to mark with a grey band */
+  band?: [number, number];
   /** leave empty for a decorative copy whose meaning is in the text beside it */
   label: string;
   className?: string;
@@ -34,6 +37,9 @@ export function Pattern({
       {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
       className={`pattern ${className}`}
     >
+      {band && (
+        <rect x={band[0] * 10 - 4} y={0} width={(band[1] - band[0]) * 10 + 18} height="100%" className="band" />
+      )}
       {bars.map((v, i) => (
         <g key={i}>
           <rect
