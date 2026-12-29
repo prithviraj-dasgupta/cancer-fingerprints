@@ -20,7 +20,7 @@ export default function How() {
   return (
     <>
       <Header />
-      <main className="science">
+      <main id="main" className="science">
         <section className="wrap">
           <h1>The science</h1>
           <p className="lede">
@@ -29,8 +29,9 @@ export default function How() {
           </p>
         </section>
 
-        <section className="wrap part split">
+        <section className="wrap part">
           <h2>How it works</h2>
+          <div className="part-body">
           <ol className="steps">
             <li>
               <h3>Count the mutations</h3>
@@ -61,19 +62,23 @@ export default function How() {
               </p>
             </li>
           </ol>
+          </div>
         </section>
 
         <section id="findings" className="wrap part">
           <h2>Does it find what biology says it should?</h2>
+          <div className="part-body">
           <p className="lede">
             Three checks, fixed before the results were seen. Each dot is one tumour. The numbers fit the expected
             biology. They don&rsquo;t prove the cause of any single tumour.
           </p>
           <Findings g={g} />
+          </div>
         </section>
 
-        <section id="limits" className="wrap part split">
+        <section id="limits" className="wrap part">
           <h2>Weak spots</h2>
+          <div className="part-body">
           <ul className="plain-list">
             <li>It matches a tumour to known signatures. It can&rsquo;t discover new ones.</li>
             <li>
@@ -87,10 +92,12 @@ export default function How() {
             </li>
             <li>A pattern that matches tobacco doesn&rsquo;t show that a person smoked.</li>
           </ul>
+          </div>
         </section>
 
-        <section className="wrap part split">
+        <section className="wrap part">
           <h2>What is real on the home page, and what is a drawing</h2>
+          <div className="part-body">
           <ul className="plain-list">
             <li>
               <b>The fingerprint is a drawing.</b> Its ridges and healthy letters are the same every time. In a
@@ -110,19 +117,23 @@ export default function How() {
               non-smokers&rsquo; lung tumours here, that isn&rsquo;t the largest share.
             </li>
           </ul>
+          </div>
         </section>
 
-        <section id="run" className="wrap part split">
+        <section id="run" className="wrap part">
           <h2>Run it on your own data</h2>
+          <div className="part-body">
           <p className="lede">
             You can&rsquo;t upload a tumour here, because COSMIC&rsquo;s terms don&rsquo;t allow its data on a free public
             website. The full tool is open source and runs on your own computer.
           </p>
           <CopyCommand text={`git clone ${REPO}`} />
+          </div>
         </section>
 
-        <section className="wrap part split">
+        <section className="wrap part">
           <h2>Sources</h2>
+          <div className="part-body">
           <ul className="plain-list">
             <li>Tumours: TCGA open-access somatic mutations, from the NCI Genomic Data Commons (GRCh38, exome).</li>
             <li>
@@ -131,6 +142,7 @@ export default function How() {
             </li>
             <li>Code: MIT licence.</li>
           </ul>
+          </div>
         </section>
       </main>
       <Footer />

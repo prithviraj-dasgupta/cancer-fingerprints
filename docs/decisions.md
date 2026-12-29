@@ -292,7 +292,8 @@ pre-specified primary analysis or number changes.
 - Visitors without a science background found the site hard to follow. The home page is rebuilt around
   doing rather than reading: damage some DNA, match real tumours to a cause, then browse. Technical
   names and the validation charts move to `/how`. The prism, three.js and Tailwind are removed.
-- Black on white; the only colours stand for damage. Everyday cause names are in
+- Ink on a pale record card with thin printed rules (since the design pass of 2026-12-29; first plain
+  black on white). The only bright colours stand for damage. Everyday cause names are in
   `web/src/lib/causes.ts`, for Prithviraj to review.
 - The average patterns shown for smoke, sunlight, broken repair and ageing are means of clear-cut TCGA
   tumours, so the site still contains no COSMIC signature matrix (D1).

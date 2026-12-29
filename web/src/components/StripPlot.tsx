@@ -34,7 +34,7 @@ export function StripPlot({
           y={i * rowH + rowH / 2 + 8}
           textAnchor="end"
           fontSize={15}
-          fontWeight={600}
+          fontWeight={500}
           fill="var(--ink)"
         >
           {r.split("\n").map((line, j) => (

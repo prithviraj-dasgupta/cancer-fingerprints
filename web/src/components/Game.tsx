@@ -126,7 +126,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
         </p>
         <ul className="four">
           {played.map((c, i) => (
-            <li key={c.id}>
+            <li key={c.id} className="card">
               <Print
                 groups={c.groups}
                 lens={false}
@@ -175,12 +175,14 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
   const mirrorKey: Suspect | null = picked && picked !== "none" ? picked : null;
   return (
     <div className="game" ref={board}>
-      <div className="game-chart">
-        {theirs !== null && warmUp && (
-          <p className="game-friend">Your friend got {theirs} out of 4 on their first try. Can you beat that?</p>
-        )}
-        <p className="game-count" tabIndex={-1} ref={count}>
-          Tumour {round + 1} of {rounds.length}
+      {theirs !== null && warmUp && (
+        <p className="game-friend">Your friend got {theirs} out of 4 on their first try. Can you beat that?</p>
+      )}
+      <div className="game-chart card">
+        <p className="card-top">
+          <b className="game-count" tabIndex={-1} ref={count}>
+            Tumour {round + 1} of {rounds.length}
+          </b>
         </p>
         <div className="game-plot">
           <Pattern
@@ -217,8 +219,9 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
             <button
               key={p}
               className="suspect"
+              data-cause={p}
               data-state={done && p === answer ? "right" : wrong.includes(p) ? "wrong" : undefined}
-              style={{ "--c": p === "none" ? "#0a0a0a" : causeOf(p).colour } as React.CSSProperties}
+              style={{ "--c": p === "none" ? "#17212b" : causeOf(p).colour } as React.CSSProperties}
               disabled={done || wrong.includes(p)}
               onClick={() => pick(p)}
             >

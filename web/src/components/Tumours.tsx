@@ -126,7 +126,11 @@ function Result({
 
   return (
     <div className="tumour">
-      <div className="tumour-print">
+      <div className="tumour-print card">
+        <p className="card-top">
+          <b>{t.id}</b>
+          <span>{t.n.toLocaleString("en-GB")} changes</span>
+        </p>
         <Print
           groups={s.groups}
           focus={key}

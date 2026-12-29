@@ -23,7 +23,7 @@ export default function Home() {
     <>
       <Header tour />
       <Tour />
-      <main>
+      <main id="main">
         <Lab patterns={{ tobacco, uv, background }} />
 
         <section id="play" className="wrap part">
@@ -41,9 +41,9 @@ export default function Home() {
           <div className="wrap">
             <h2>You don&rsquo;t have to smoke to get lung cancer</h2>
             <div className="two">
-              <figure>
+              <figure className="card">
                 <Print
-                  ink="#ffffff"
+                  ink="#f2f5f8"
                   tint="#ff5b3a"
                   groups={[
                     ["tobacco", lung.median1],
@@ -55,9 +55,9 @@ export default function Home() {
                   <b>{pct(lung.median1)}</b> matches smoke in the typical smoker&rsquo;s lung tumour
                 </figcaption>
               </figure>
-              <figure>
+              <figure className="card">
                 <Print
-                  ink="#ffffff"
+                  ink="#f2f5f8"
                   tint="#ff5b3a"
                   groups={[
                     ["rest", 1 - lung.median2],
@@ -94,24 +94,28 @@ export default function Home() {
           <Tumours />
         </section>
 
-        <section className="wrap part limits split">
+        <section className="wrap part limits">
           <h2>What this can&rsquo;t tell you</h2>
           <ul>
             <li>
               <b>Why one person got cancer</b>
-              <span>
-                A match means the damage looks like the kind smoke or sunlight leaves. It isn&rsquo;t proof.
-              </span>
+              <p>
+                A match means the damage looks like the kind smoke or sunlight leaves.
+                It isn&rsquo;t proof.
+              </p>
             </li>
             <li>
               <b>Everything</b>
-              <span>Some patterns turn up again and again, and nobody knows yet what makes them.</span>
+              <p>
+                Some patterns turn up again and again, and nobody knows yet what makes them.
+              </p>
             </li>
             <li>
               <b>Anything about you</b>
-              <span>
-                This isn&rsquo;t a medical test. If you&rsquo;re worried about your health, talk to a doctor.
-              </span>
+              <p>
+                This isn&rsquo;t a medical test. If you&rsquo;re worried about your health, talk
+                to a doctor.
+              </p>
             </li>
           </ul>
         </section>
