@@ -287,7 +287,9 @@ export function Print({
       last = spot(e);
     };
     const move = (e: PointerEvent) => {
-      if (e.type === "pointermove" && e.pointerType === "mouse" && spot(e) === last) return;
+      const mouse = e.pointerType === "mouse";
+      if (mouse && !matchMedia("(hover: hover)").matches) return; // a phone's stand-in for a mouse, after a tap
+      if (mouse && e.type === "pointermove" && spot(e) === last) return;
       const r = el.getBoundingClientRect();
       glass.toX = (e.clientX - r.left) / unit - 1;
       glass.toY = (e.clientY - r.top) / unit - 1;
