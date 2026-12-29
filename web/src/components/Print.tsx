@@ -38,7 +38,7 @@ export function Print({
   label,
   groups,
   focus,
-  ink = "#0a0a0a",
+  ink = "#17212b",
   tint,
   lens = true,
   instant = false,

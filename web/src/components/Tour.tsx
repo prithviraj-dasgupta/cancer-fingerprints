@@ -159,6 +159,11 @@ export default function Tour() {
               <i key={i} data-on={i <= step ? "" : undefined} />
             ))}
           </span>
+          {step > 0 && step < 4 && (
+            <button className="tour-skip" onClick={() => go(step - 1)}>
+              Back
+            </button>
+          )}
           {step < 4 && (
             <button className="tour-skip" onClick={end}>
               Skip
@@ -166,7 +171,7 @@ export default function Tour() {
           )}
           {step === 2 && (
             <button className="tour-next" onClick={() => go(3)}>
-              Try a real tumour
+              Next
             </button>
           )}
           {step === 4 && (

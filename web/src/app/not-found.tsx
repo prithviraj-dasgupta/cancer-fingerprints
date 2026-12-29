@@ -9,7 +9,7 @@ export default function NotFound() {
   return (
     <>
       <Header />
-      <main className="science">
+      <main id="main" className="science">
         <section className="wrap">
           <h1>Page not found</h1>
           <p className="lede">There is nothing at this address.</p>

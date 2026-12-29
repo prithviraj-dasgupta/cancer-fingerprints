@@ -1,12 +1,18 @@
 /*
- * The page is black on white. The only colours on it stand for damage, so colour always means something.
+ * The page is a fingerprint record card: ink on pale card, with thin printed rules. The only bright colours
+ * on it stand for damage, so colour always means something.
  */
 :root {
-  --ink: #0a0a0a;
-  --soft: #565b64;
-  --line: #d9dbdf;
-  --wash: #f1f2f4;
-  --band: #e6e8ec;
+  --ink: #17212b;
+  --soft: #526170;
+  --line: #cbd4dd; /* the printed rules */
+  --edge: #7b8a99; /* the outline of a control */
+  --page: #f2f5f8;
+  --card: #fbfcfd;
+  --night: #131b24;
+  --smoke: #d93a1e;
+  --sun: #f2a01c;
+  --age: #7650d4;
   --glide: cubic-bezier(0.22, 1, 0.36, 1);
   --gap: clamp(1.25rem, 5vw, 4rem);
 }
@@ -26,7 +32,7 @@ html {
 }
 
 body {
-  background: #fff;
+  background: var(--page);
   color: var(--ink);
   font: 400 1.125rem/1.5 var(--font-atkinson), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -35,26 +41,25 @@ body {
 
 h1,
 h2 {
-  font-weight: 600;
+  font-weight: 500;
   letter-spacing: -0.025em;
   line-height: 1.05;
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
 }
 h2 {
-  font-size: clamp(2rem, 3.8vw, 3.125rem);
+  font-size: clamp(2rem, 3.6vw, 3rem);
 }
 h3 {
-  font-size: 1.35rem;
-  font-weight: 600;
-  line-height: 1.2;
-  letter-spacing: -0.01em;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
 }
 b,
-strong,
-th {
+strong {
   font-weight: 600;
 }
 p {
@@ -91,7 +96,7 @@ h3:focus,
   padding-inline: var(--gap);
 }
 .part {
-  padding-block: clamp(4rem, 8vw, 6rem);
+  padding-block: clamp(3.5rem, 7vw, 6rem);
   scroll-margin-top: 0;
 }
 .lede {
@@ -115,13 +120,13 @@ h3:focus,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 3.25rem;
-  padding: 0 1.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
   border: 1px solid var(--ink);
   border-radius: 0.5rem;
   background: var(--ink);
   color: #fff;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
 }
 .button.plain {
@@ -155,6 +160,44 @@ h3:focus,
   }
 }
 
+/* a record card: a ruled box with a line of printed detail along the top */
+.card {
+  border: 1px solid var(--line);
+  border-radius: 0.25rem;
+  background: var(--card);
+}
+.card-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--soft);
+  font-size: 1rem;
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+.card-top b {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* first Tab stop, for keyboards and screen readers */
+.skip {
+  position: fixed;
+  z-index: 30;
+  top: 0.5rem;
+  left: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+}
+.skip:not(:focus) {
+  transform: translateY(-200%);
+}
+
 /* top bar */
 .top {
   display: flex;
@@ -167,22 +210,19 @@ h3:focus,
   align-items: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
 }
 .top nav {
   display: flex;
-  gap: 1rem;
+  gap: 1.5rem;
 }
 .tour-again {
   min-height: 2.75rem;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
 }
 .top nav a {
   font-weight: 400;
-  text-decoration: underline;
 }
 
 .print {
@@ -205,9 +245,11 @@ h3:focus,
   max-width: 34em;
   margin-top: 1rem;
 }
-.lab-print {
-  width: min(100%, 23rem);
-  margin: 0.25rem auto 0;
+.lab-print .print,
+.tumour-print .print {
+  max-width: 21rem;
+  margin-inline: auto;
+  padding: 0.5rem;
 }
 .tools {
   display: grid;
@@ -218,17 +260,46 @@ h3:focus,
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 0.5rem;
   min-height: 3.5rem;
   padding: 0 0.5rem;
-  border: 1px solid var(--ink);
+  border: 1px solid var(--edge);
   border-radius: 0.5rem;
-  font-weight: 600;
+  background: var(--card);
+  font-weight: 500;
+  white-space: nowrap;
+}
+/* an ink pad for each cause; the one just used stays inked */
+.tool i {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 0.25rem;
+  background: var(--c);
+}
+.tool[data-on] {
+  border-color: var(--c);
+  background: var(--c);
+  color: #fff;
+}
+.tool[data-on] i {
+  background: currentColor;
+}
+.tool-tobacco {
+  --c: var(--smoke);
+}
+.tool-uv {
+  --c: var(--sun);
+}
+.tool-uv[data-on] {
   color: var(--ink);
+}
+.tool-background {
+  --c: var(--age);
 }
 @media (min-width: 56rem) {
   .lab {
-    /* the words and buttons sit level with the middle of the print */
-    grid-template: ". print" 1fr "words print" auto "tools print" auto ". print" 1.2fr / 1.25fr 1fr;
+    grid-template: "words print" auto "tools print" 1fr / 1.25fr 1fr;
     column-gap: 4rem;
     row-gap: 1.5rem;
     align-items: start;
@@ -236,18 +307,22 @@ h3:focus,
   }
   .lab-words {
     grid-area: words;
+    padding-top: clamp(0rem, 10svh, 7rem);
   }
   .lab-says {
-    margin-top: 1.75rem;
-    font-size: 1.35rem;
-    line-height: 1.45;
+    margin-top: 1.5rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
   }
   .lab-print {
     grid-area: print;
-    width: min(100%, calc((100svh - 7rem) * 42 / 54));
+    width: min(100%, calc((100svh - 11rem) * 42 / 54));
     min-width: 24rem;
     justify-self: end;
-    margin: 0;
+  }
+  .lab-print .print,
+  .tumour-print .print {
+    max-width: none;
   }
   .lab-tools {
     grid-area: tools;
@@ -256,32 +331,38 @@ h3:focus,
 }
 
 @media (max-width: 26rem) {
-  .top,
-  .tool {
+  .top {
     font-size: 1rem;
   }
   .top nav {
     gap: 0.75rem;
   }
   .tools {
-    grid-template-columns: 1fr 1.1fr 1.5fr;
+    grid-template-columns: auto auto auto;
+  }
+  .tool {
+    gap: 0.375rem;
+    padding: 0 0.25rem;
+    font-size: 1rem;
   }
 }
 @media (max-width: 23rem) {
   .tour-again {
     display: none;
   }
+  .card-top {
+    font-size: 0.875rem;
+  }
   .lab-says {
     min-height: 8.75rem;
   }
   .tool {
-    flex-direction: column;
     gap: 0.25rem;
-    padding: 0 0.25rem;
-    font-size: 1rem;
+    letter-spacing: -0.01em;
   }
   .tool i {
-    margin: 0;
+    width: 0.75rem;
+    height: 0.75rem;
   }
 }
 
@@ -307,21 +388,18 @@ h3:focus,
   margin-top: 2.5rem;
   scroll-margin-top: 1rem;
 }
-.game-count {
-  margin-bottom: 0.75rem;
-  font-weight: 600;
+.game-plot {
+  position: relative;
+  margin: 0.75rem 0.75rem 0;
 }
 .game-chart .pattern {
   height: clamp(13rem, 34svh, 26rem);
 }
 .game-friend {
-  margin-bottom: 1rem;
-}
-.game-plot {
-  position: relative;
+  margin-bottom: -0.5rem;
 }
 .pattern .band {
-  fill: var(--band);
+  fill: #e1e8ee;
 }
 .band-name {
   position: absolute;
@@ -331,8 +409,8 @@ h3:focus,
   line-height: 1.2;
 }
 .game-key {
-  margin-top: 0.5rem;
-  min-height: 1.5rem;
+  padding: 0.5rem 0.75rem;
+  min-height: 2.5rem;
   color: var(--soft);
   font-size: 1rem;
 }
@@ -345,7 +423,7 @@ h3:focus,
 .suspects {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+  gap: 0.75rem;
 }
 .suspect {
   display: flex;
@@ -354,11 +432,12 @@ h3:focus,
   gap: 0.5rem;
   min-height: 6.25rem;
   padding: 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 0.5rem;
+  background: var(--card);
   text-align: left;
-  font-weight: 600;
-  line-height: 1.15;
+  font-weight: 500;
+  line-height: 1.25;
 }
 @media (max-width: 40rem) {
   .game-chart .pattern {
@@ -370,14 +449,14 @@ h3:focus,
   /* four in a row, so the chart, the suspects and the answer fit on one phone screen */
   .suspects {
     grid-template-columns: repeat(4, 1fr);
-    gap: 0.25rem;
+    gap: 0.5rem;
   }
   .suspects[data-warm-up] {
     grid-template-columns: 1fr 1fr;
   }
   .suspect {
     justify-content: flex-start;
-    padding: 0.5rem 0.375rem;
+    padding: 0.5rem;
     font-size: 0.875rem;
   }
 }
@@ -386,8 +465,8 @@ h3:focus,
   color: var(--c);
 }
 .suspect-none {
-  font-size: 2.6rem;
-  font-weight: 600;
+  font-size: 2.5rem;
+  font-weight: 500;
   line-height: 2.75rem;
 }
 .suspect:disabled {
@@ -399,7 +478,14 @@ h3:focus,
 }
 .suspect[data-state="right"] {
   border-color: var(--c);
-  box-shadow: inset 0 0 0 2px var(--c);
+  background: var(--c);
+  color: #fff;
+}
+.suspect[data-state="right"] .pattern {
+  color: inherit;
+}
+.suspect[data-cause="uv"][data-state="right"] {
+  color: var(--ink); /* white on orange is too faint to read */
 }
 .game-says {
   scroll-margin-block: 1rem;
@@ -416,7 +502,7 @@ h3:focus,
   scroll-margin-top: 1rem;
 }
 .game-over h3 {
-  font-size: clamp(1.6rem, 3vw, 2.25rem);
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
 }
 .game-over > p {
   max-width: 38em;
@@ -425,12 +511,13 @@ h3:focus,
 .four {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem 1.25rem;
+  gap: 0.75rem;
   margin-block: 2rem 1rem;
 }
 .four li {
   display: flex;
   flex-direction: column;
+  padding: 0.75rem;
   line-height: 1.3;
 }
 .four strong {
@@ -440,7 +527,6 @@ h3:focus,
   color: var(--soft);
   font-size: 1rem;
 }
-.tool i,
 .four i,
 .game-key i,
 .shares i {
@@ -458,15 +544,21 @@ h3:focus,
   }
   .four {
     grid-template-columns: repeat(4, 1fr);
-    gap: 2.5rem;
+    gap: 1rem;
+  }
+  .game-friend {
+    grid-column: 1 / -1;
+    margin-bottom: -2rem;
   }
 }
 
 /* 3. the one dark moment on the page */
 .night {
-  background: var(--ink);
-  color: #fff;
-  padding-block: clamp(4rem, 8vw, 6rem);
+  --line: #3a4856;
+  --card: #18222d;
+  background: var(--night);
+  color: #f2f5f8;
+  padding-block: clamp(3.5rem, 7vw, 6rem);
 }
 .night h2 {
   max-width: 14em;
@@ -474,21 +566,24 @@ h3:focus,
 .two {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1.25rem;
+  gap: 0.75rem;
   margin-top: 2.5rem;
 }
+.two .print {
+  padding: 0.5rem;
+}
 .two figcaption {
-  max-width: 17em;
-  margin-top: 1.25rem;
-  line-height: 1.3;
+  padding: 0.75rem;
+  border-top: 1px solid var(--line);
+  line-height: 1.35;
 }
 .two b {
   display: block;
   margin-bottom: 0.25rem;
-  font-size: clamp(2.5rem, 7vw, 5rem);
-  font-weight: 600;
+  font-size: clamp(2.25rem, 4.5vw, 3.5rem);
+  font-weight: 500;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
 }
 .night-words {
   display: grid;
@@ -502,13 +597,14 @@ h3:focus,
 }
 @media (min-width: 56rem) {
   .two {
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4rem;
+    grid-template-columns: 18rem 18rem 1fr;
+    gap: 1rem;
   }
   .two .night-words {
     grid-column: auto;
-    align-content: center;
-    margin: 0;
+    align-content: end;
+    max-width: 28rem;
+    margin: 0 0 0 auto;
   }
 }
 
@@ -516,20 +612,17 @@ h3:focus,
 .kinds {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0 1.5rem;
   margin-top: 2rem;
 }
 .kinds button {
   min-height: 2.75rem;
-  padding: 0 1rem;
-  border: 1px solid var(--line);
-  border-radius: 0.5rem;
-  font-size: 1rem;
+  border-bottom: 2px solid transparent;
+  color: var(--soft);
 }
 .kinds [aria-pressed="true"] {
   border-color: var(--ink);
-  background: var(--ink);
-  color: #fff;
+  color: var(--ink);
 }
 .tumour-wait {
   min-height: 40rem;
@@ -541,24 +634,19 @@ h3:focus,
   gap: 1.75rem;
   margin-top: 2rem;
 }
-.tumour-print {
-  width: min(100%, 21rem);
-  margin-inline: auto;
-}
 .tumour-words {
   min-width: 0;
 }
 .tumour h3 {
-  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.03em;
+  font-size: clamp(1.75rem, 3vw, 2.25rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
   text-wrap: balance;
 }
 .warn {
   margin-top: 1rem;
   padding-left: 1rem;
-  border-left: 4px solid var(--ink);
+  border-left: 2px solid var(--ink);
 }
 .shares {
   margin-block: 1.5rem 1rem;
@@ -604,7 +692,7 @@ h3:focus,
 .row {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.75rem;
   margin-top: 1.5rem;
 }
 .manual {
@@ -617,8 +705,9 @@ h3:focus,
   min-height: 3rem;
   margin-top: 0.25rem;
   padding: 0 0.75rem;
-  border: 1px solid var(--line);
+  border: 1px solid var(--edge);
   border-radius: 0.5rem;
+  background: var(--card);
   font: inherit;
 }
 .nerd {
@@ -626,15 +715,9 @@ h3:focus,
   font-size: 1rem;
 }
 .nerd summary {
-  display: flex;
-  align-items: center;
   min-height: 2.75rem;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-}
-.nerd summary::-webkit-details-marker {
-  display: none;
+  color: var(--soft);
 }
 .nerd .pattern {
   height: 7rem;
@@ -654,14 +737,10 @@ h3:focus,
 }
 @media (min-width: 56rem) {
   .tumour {
-    grid-template-columns: 1fr 1.15fr;
-    gap: 5rem;
+    grid-template-columns: 26rem 1fr;
+    gap: 4rem;
     align-items: start;
-    margin-top: 3rem;
-  }
-  .tumour-print {
-    width: min(100%, 30rem);
-    margin: 0;
+    margin-top: 2rem;
   }
 }
 
@@ -674,7 +753,7 @@ h3:focus,
   left: 0.75rem;
   max-width: 27rem;
   padding: 1rem 1rem 0.75rem;
-  border-radius: 0.75rem;
+  border-radius: 0.5rem;
   background: var(--ink);
   color: #fff;
   outline: 1px solid rgb(255 255 255 / 0.4); /* keeps its edge over the dark section */
@@ -702,11 +781,11 @@ h3:focus,
   align-items: center;
   gap: 1rem;
   min-height: 2.75rem;
-  margin-top: 0.375rem;
+  margin-top: 0.25rem;
 }
 .tour-dots {
   display: flex;
-  gap: 0.375rem;
+  gap: 0.5rem;
   margin-right: auto;
 }
 .tour-dots i {
@@ -730,18 +809,18 @@ h3:focus,
 .tour-next {
   white-space: nowrap;
   padding: 0 1rem;
-  border-radius: 0.5rem;
+  border-radius: 0.25rem;
   background: #fff;
   color: var(--ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .tour-ring {
   position: absolute;
   z-index: 2;
   top: 0;
   left: 0;
-  border: 3px solid var(--ink);
-  border-radius: 0.85rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
   pointer-events: none;
   transition:
     transform 700ms var(--glide),
@@ -752,10 +831,10 @@ h3:focus,
 .tour-ring::after {
   content: "";
   position: absolute;
-  inset: -3px;
-  border: 3px solid var(--ink);
+  inset: -2px;
+  border: 2px solid var(--ink);
   border-radius: inherit;
-  animation: tour-pulse 1.8s ease-out 3;
+  animation: tour-pulse 1.8s ease-out 2 both;
 }
 @keyframes tour-pulse {
   from {
@@ -769,7 +848,7 @@ h3:focus,
 }
 @media (max-width: 23rem) {
   .tour-row {
-    gap: 0.5rem;
+    gap: 0.625rem;
   }
   .tour-skip,
   .tour-next {
@@ -782,6 +861,12 @@ h3:focus,
 /* whatever is scrolled into view must clear the tour card */
 [data-tour] {
   scroll-padding-bottom: var(--tour);
+}
+@media (min-width: 56rem) {
+  /* here the card sits beside the print, not over it */
+  [data-tour="2"] {
+    scroll-padding: 0.75rem 0;
+  }
 }
 @media (max-width: 55.99rem) {
   /* comparing needs the whole print in sight, so the card moves above it */
@@ -821,27 +906,32 @@ h3:focus,
 }
 
 /* 5. limits, science page, footer */
-.limits {
-  padding-top: 0;
-}
 .limits ul {
   margin-top: 2rem;
 }
 .limits li {
-  display: grid;
-  gap: 0.25rem 2rem;
-  padding-block: 1.25rem;
+  padding-block: 1rem;
   border-top: 1px solid var(--line);
+}
+.limits b {
+  display: block;
+  font-weight: 500;
+}
+.limits p {
+  color: var(--soft);
 }
 .science h1 {
   margin-top: clamp(1.5rem, 6vw, 5rem);
 }
 .science .part {
-  padding-block: clamp(2.5rem, 4.5vw, 4rem);
+  padding-block: clamp(2.5rem, 5vw, 4rem);
 }
 .science h2 {
-  max-width: 18em;
-  font-size: clamp(1.75rem, 2.8vw, 2.25rem);
+  font-size: clamp(1.75rem, 2.4vw, 2rem);
+  line-height: 1.15;
+}
+.part-body > :first-child {
+  margin-top: 1.25rem;
 }
 .science .button {
   margin-top: 1.5rem;
@@ -865,14 +955,14 @@ h3:focus,
 .plain-list {
   display: grid;
   gap: 1rem;
-  max-width: 44em;
-  margin-top: 1.75rem;
-  padding-left: 1.1em;
+  max-width: 40em;
+  margin-top: 1.5rem;
+  padding-left: 1.25rem;
   list-style: disc;
 }
 .findings {
   display: grid;
-  gap: 3.5rem;
+  gap: 3rem;
   margin-top: 2.5rem;
 }
 .finding-plot svg {
@@ -894,16 +984,18 @@ h3:focus,
   align-items: center;
   gap: 0.75rem;
   max-width: 46rem;
-  margin-top: 1.75rem;
+  margin-top: 1.5rem;
 }
 .copy code {
   flex: 1 1 18rem;
   min-width: 0;
-  padding: 1rem;
+  padding: 0.75rem 1rem;
   border: 1px solid var(--line);
   border-radius: 0.5rem;
-  font: 1rem/1.4 ui-monospace, monospace;
-  overflow-wrap: anywhere;
+  background: var(--card);
+  font: 0.875rem/1.5 ui-monospace, monospace;
+  overflow-x: auto;
+  white-space: nowrap;
 }
 .copy .button {
   margin: 0;
@@ -930,31 +1022,36 @@ h3:focus,
   display: inline-flex;
   align-items: center;
   min-height: 2.75rem;
-  font-weight: 600;
 }
 @media (min-width: 56rem) {
-  .limits li {
-    grid-template-columns: 1fr 1.6fr;
-  }
-  /* heading on the left, reading on the right */
-  .split {
+  /* heading on the left, what it says on the right */
+  .limits,
+  .science .part {
     display: grid;
-    grid-template-columns: 1fr 1.7fr;
-    column-gap: 4rem;
+    grid-template-columns: 20rem 1fr;
+    gap: 4rem;
   }
-  .split > h2 {
-    grid-row: 1 / span 2;
+  .science .part::before {
+    content: "";
+    grid-column: 1 / -1;
+    margin-bottom: -2rem;
+    border-top: 1px solid var(--line);
   }
-  .split > :not(h2) {
-    grid-column: 2;
-  }
-  .split > h2 + * {
+  .limits ul,
+  .part-body > :first-child {
     margin-top: 0;
+  }
+  .limits li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
   }
   .finding {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
-    gap: 0 4rem;
+    gap: 0 2rem;
   }
   .finding h3 {
     grid-column: 1 / -1;
@@ -962,13 +1059,17 @@ h3:focus,
 }
 
 @media (hover: hover) {
-  .tool:hover,
-  .button.plain:hover {
-    background: var(--wash);
-  }
   .suspect:not(:disabled):hover,
-  .kinds button:not([aria-pressed="true"]):hover {
+  .tool:not([data-on]):hover {
     border-color: var(--ink);
+  }
+  .kinds button:hover {
+    color: var(--ink);
+  }
+  .top nav a:hover,
+  .tour-again:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
   .shares button:hover span {
     text-decoration: underline;

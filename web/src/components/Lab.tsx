@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { causeOf } from "@/lib/causes";
-import { damage, rng, topSwap, type Change } from "@/lib/damage";
+import { damage, rng, SPOTS, topSwap, type Change } from "@/lib/damage";
 import type { RefKey } from "@/lib/references";
 import { listen, tell } from "@/lib/tour";
 import { Print, type PrintHandle } from "./Print";
@@ -21,12 +21,18 @@ const SAYS: Record<Tool, (n: number, swap: string) => string> = {
   background: (n) => `Getting older changed ${n} letters. It’s slow, but it happens to everyone.`,
 };
 
+const names = (used: Tool[]) =>
+  used
+    .map((k) => TOOLS.find((t) => t.key === k)!.button.toLowerCase())
+    .join(", ")
+    .replace(/, (?=[^,]*$)/, " and ");
+
 /** The top of the page: a healthy fingerprint of DNA, and three ways to damage it. */
 export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) {
   const print = useRef<PrintHandle>(null);
   const taken = useRef(new Set<number>());
   const random = useRef(rng(21));
-  const [last, setLast] = useState<{ tool: Tool; changes: Change[] } | null>(null);
+  const [last, setLast] = useState<{ tool: Tool; changes: Change[]; total: number } | null>(null);
   const [used, setUsed] = useState<Tool[]>([]);
 
   const run = (tool: (typeof TOOLS)[number]) => {
@@ -39,7 +45,7 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
     const changes = damage(patterns[tool.key], tool.n, taken.current, random.current);
     changes.forEach((c) => taken.current.add(c.at));
     print.current?.hit(changes, causeOf(tool.key).colour, tool.from);
-    setLast({ tool: tool.key, changes });
+    setLast({ tool: tool.key, changes, total: taken.current.size });
     tell(tool.key);
   };
 
@@ -78,14 +84,26 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
       <div className="lab-tools">
         <div className="tools" role="group" aria-label="Damage the DNA with">
           {TOOLS.map((t) => (
-            <button key={t.key} className={`tool tool-${t.key}`} onClick={() => run(t)}>
-              <i style={{ background: causeOf(t.key).colour }} />
+            <button
+              key={t.key}
+              className={`tool tool-${t.key}`}
+              data-on={last?.tool === t.key ? "" : undefined}
+              onClick={() => run(t)}
+            >
+              <i aria-hidden="true" />
               {t.button}
             </button>
           ))}
         </div>
       </div>
-      <div className="lab-print">
+      <div className="lab-print card">
+        <p className="card-top">
+          <b>{used.length ? used.length === TOOLS.length
+                ? "After all three"
+                : `After ${names(used)}`
+              : "Healthy DNA"}</b>
+          <span>{last ? `${last.total} changed` : `${SPOTS.length.toLocaleString("en-GB")} letters`}</span>
+        </p>
         <Print
           ref={print}
           label="A fingerprint drawn from the four DNA letters A, C, G and T. The buttons change some of them."
