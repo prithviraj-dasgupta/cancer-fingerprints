@@ -1,0 +1,211 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { causeOf } from "@/lib/causes";
+import { pct } from "@/lib/summary";
+import { listen, tell } from "@/lib/tour";
+import type { Case, RefKey } from "@/lib/references";
+import { Pattern } from "./Pattern";
+import { Print } from "./Print";
+
+type Suspect = Extract<RefKey, "tobacco" | "uv" | "mmr">;
+type Pick = Suspect | "none";
+const SUSPECTS: Suspect[] = ["tobacco", "uv", "mmr"];
+
+const ROUND: { answer: Pick; organ: string; solved: (share: (k: string) => string) => string }[] = [
+  {
+    answer: "uv",
+    organ: "skin cancer",
+    solved: (s) => `This was a skin cancer. ${s("uv")} of its changes match sunlight.`,
+  },
+  {
+    answer: "tobacco",
+    organ: "lung cancer, smoker",
+    solved: (s) => `This was a lung cancer, in someone who smoked. ${s("tobacco")} of its changes match smoke.`,
+  },
+  {
+    answer: "mmr",
+    organ: "bowel cancer",
+    solved: (s) =>
+      `This was a bowel cancer. ${s("mmr")} of its changes match broken DNA repair: the cell's own spell-checker had stopped working.`,
+  },
+  {
+    answer: "none",
+    organ: "lung cancer, never smoked",
+    solved: (s) =>
+      `This was a lung cancer, in someone who never smoked. Only ${s("tobacco")} of its changes match smoke. ${s("apobec")} match enzymes our own cells make to fight viruses, which sometimes hit our DNA by mistake.`,
+  },
+];
+
+const nameOf = (p: Pick) => (p === "none" ? "None of these" : causeOf(p).name);
+
+/** Match a real tumour's pattern to its likely cause: what the project does, played by hand. */
+export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>; rounds: Case[][] }) {
+  const [game, setGame] = useState(0); // a replay uses the next tumour in each round
+  const [round, setRound] = useState(0);
+  const [picked, setPicked] = useState<Pick | null>(null);
+  const [wrong, setWrong] = useState<Pick[]>([]);
+  const [first, setFirst] = useState(0);
+  const board = useRef<HTMLDivElement>(null);
+  const count = useRef<HTMLParagraphElement>(null);
+  const says = useRef<HTMLDivElement>(null);
+
+  // Bring the answer into view and hand the keyboard on, because the button just pressed is now disabled
+  useEffect(() => {
+    if (!picked) return;
+    says.current?.firstElementChild?.scrollIntoView({ block: "nearest" });
+    says.current?.querySelector("button")?.focus({ preventScroll: true });
+  }, [picked]);
+  useEffect(() => {
+    if (round > 0) count.current?.focus({ preventScroll: true });
+  }, [round]);
+
+  const restart = () => {
+    setRound(0);
+    setPicked(null);
+    setWrong([]);
+    setFirst(0);
+  };
+  // a replayed tour starts the game again too
+  useEffect(() => listen((s) => s === "start" && restart()), []);
+
+  const played = rounds.map((r) => r[game % r.length]);
+  const over = round === rounds.length;
+  const top = () => {
+    const el = board.current;
+    // only scroll if the top of the board has gone out of sight
+    if (el && el.getBoundingClientRect().top < 0) el.scrollIntoView({ block: "start" });
+  };
+
+  if (over)
+    return (
+      <div className="game-over swap" ref={board}>
+        <h3 tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
+          {first === rounds.length
+            ? "Four out of four on your first try."
+            : `All four solved, ${first === 0 ? "none" : first} on the first try.`}
+        </h3>
+        <p>
+          You matched each tumour by eye. This project does the same with maths, and works out how much of each tumour
+          matches each cause. Here are your four, coloured in that way.
+        </p>
+        <ul className="four">
+          {played.map((c, i) => (
+            <li key={c.id}>
+              <Print
+                groups={c.groups}
+                lens={false}
+                instant
+                label={`${ROUND[i].organ}: ${c.groups.map(([k, v]) => `${pct(v)} ${causeOf(k).inline}`).join(", ")}`}
+              />
+              <strong>{ROUND[i].organ.replace(/^./, (x) => x.toUpperCase())}</strong>
+              <span>
+                <i style={{ background: causeOf(c.groups[0][0]).colour }} />
+                {pct(c.groups[0][1])} {causeOf(c.groups[0][0]).inline}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <button
+          className="button"
+          onClick={() => {
+            setGame(game + 1);
+            restart();
+            top();
+          }}
+        >
+          Play again with new tumours
+        </button>
+      </div>
+    );
+
+  const c = played[round];
+  const { answer, solved } = ROUND[round];
+  const done = picked === answer;
+  const share = (k: string) => pct(c.groups.find(([g]) => g === k)?.[1] ?? 0);
+
+  const pick = (p: Pick) => {
+    setPicked(p);
+    tell(p === answer ? "match" : "miss");
+    if (p === answer) {
+      if (!wrong.length) setFirst(first + 1);
+    } else setWrong([...wrong, p]);
+  };
+
+  const mirrorKey: Suspect | null = picked && picked !== "none" ? picked : null;
+  return (
+    <div className="game" ref={board}>
+      <div className="game-chart">
+        <p className="game-count" tabIndex={-1} ref={count}>
+          Tumour {round + 1} of {rounds.length}
+        </p>
+        <Pattern
+          bars={c.pattern}
+          mirror={mirrorKey && refs[mirrorKey]}
+          colour={mirrorKey ? causeOf(mirrorKey).colour : undefined}
+          label={
+            mirrorKey
+              ? `The tumour's pattern above, and the pattern of ${causeOf(mirrorKey).inline} hanging below it`
+              : "The tumour's pattern as 96 bars"
+          }
+        />
+        <p className="game-key" data-empty={mirrorKey ? undefined : ""} aria-hidden="true">
+          {mirrorKey ? (
+            <>
+              Top: the tumour. Below: <i style={{ background: causeOf(mirrorKey).colour }} />
+              {causeOf(mirrorKey).inline}.
+            </>
+          ) : (
+            "Pick a suspect. Its pattern will hang here."
+          )}
+        </p>
+      </div>
+      <div className="game-side">
+        <div className="suspects" role="group" aria-label="What damaged this tumour's DNA?">
+          {([...SUSPECTS, "none"] as Pick[]).map((p) => (
+            <button
+              key={p}
+              className="suspect"
+              data-state={done && p === answer ? "right" : wrong.includes(p) ? "wrong" : undefined}
+              style={{ "--c": p === "none" ? "#0a0a0a" : causeOf(p).colour } as React.CSSProperties}
+              disabled={done || wrong.includes(p)}
+              onClick={() => pick(p)}
+            >
+              {p === "none" ? <span className="suspect-none">?</span> : <Pattern bars={refs[p]} label="" />}
+              <span>{nameOf(p)}</span>
+            </button>
+          ))}
+        </div>
+        <div className="game-says" aria-live="polite" ref={says}>
+          {!picked && <p className="swap">Which one has its tall bars in the same places?</p>}
+          {picked && !done && (
+            <p key={picked} className="swap">
+              <strong>Not that one.</strong>{" "}
+              {picked === "none"
+                ? "One of them does fit. Look at where the tallest bars stand."
+                : "A match looks like a reflection. Here the tall bars don't line up."}
+            </p>
+          )}
+          {done && (
+            <div className="swap">
+              <p>
+                <strong>{answer === "none" ? "Right, none of them fit." : "That's a match."}</strong> {solved(share)}
+              </p>
+              <button
+                className="button"
+                onClick={() => {
+                  setRound(round + 1);
+                  setPicked(null);
+                  setWrong([]);
+                  top();
+                }}
+              >
+                {round + 1 === rounds.length ? "See your results" : "Next tumour"}
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

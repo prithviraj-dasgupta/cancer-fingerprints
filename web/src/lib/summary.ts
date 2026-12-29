@@ -1,4 +1,4 @@
-import type { Gallery, Tumour } from "./types";
+import type { Gallery } from "./types";
 
 /** Same cut-offs as src/fingerprints/explain.py (kept in step by summary.test.ts). */
 export const HEADLINE_MIN_GROUP = 0.05;
@@ -62,52 +62,4 @@ export function summarise(
   };
 }
 
-/** Group share for one tumour (0 when absent). */
-export function groupShare(t: Tumour, g: Gallery, group: string): number {
-  const s = summarise(t.f, t.n, t.cos, g);
-  return s.groups.find(([k]) => k === group)?.[1] ?? 0;
-}
-
-/** Share of `values` that are strictly below `x` (0..1). */
-export function percentileBelow(values: number[], x: number): number {
-  if (!values.length) return 0;
-  return values.filter((v) => v < x).length / values.length;
-}
-
 export const pct = (x: number) => `${Math.round(100 * x)}%`;
-
-/** Plain-English one-liner for what each group of signatures usually means. Hedged on purpose. */
-export const LAYMAN: Record<string, string> = {
-  tobacco:
-    "Tobacco smoke leaves a recognisable scar pattern in DNA. This pattern is consistent with that. It cannot tell you whether this person smoked.",
-  uv: "Sunlight's ultraviolet rays leave a very distinctive pattern, mostly one letter of the DNA code swapped for another at neighbouring pyrimidine bases.",
-  apobec:
-    "A family of natural enzymes that normally fight viruses can sometimes edit our own DNA by mistake. Their edits leave a recognisable pattern.",
-  mmr: "Cells have a spell-checker that fixes copying mistakes. When it is broken, small mistakes pile up in a way that looks different from other causes.",
-  pole: "One of the enzymes that copies DNA has a proof-reading part. When that part is broken, mistakes pile up very quickly.",
-  ros: "Reactive oxygen molecules, a by-product of normal cell chemistry, can damage DNA. This explanation is only proposed.",
-  background:
-    "Most cells collect a steady trickle of mistakes as we age. Some of these have a known cause; two of them (SBS5, SBS40a) do not.",
-  unknown_other: "Scientists have seen this pattern but do not yet know what causes it.",
-};
-
-/** Short names for the one-line result. The full labels stay beside the bars. */
-const SHORT: Record<string, string> = {
-  tobacco: "tobacco smoking",
-  uv: "UV light",
-  apobec: "APOBEC enzyme activity",
-  mmr: "a DNA mismatch-repair defect",
-  pole: "a DNA polymerase epsilon proofreading defect",
-  ros: "oxidative DNA damage (proposed)",
-  background: "ageing and background processes (partly unknown cause)",
-  unknown_other: "a pattern of unknown cause",
-};
-
-/** The result in one line. The exact shares are in the bars under it, so no numbers here. */
-export function leadLine(groups: [string, number][]): string {
-  const name = (k: string) => SHORT[k] ?? "a pattern with no listed cause";
-  const [first, second] = groups;
-  if (first[1] >= 0.5) return `Mostly consistent with ${name(first[0])}`;
-  if (second && first[1] - second[1] < 0.1) return `A mix, led by ${name(first[0])} and ${name(second[0])}`;
-  return `Largest share consistent with ${name(first[0])}`;
-}

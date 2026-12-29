@@ -1,50 +1,39 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Newsreader } from "next/font/google";
+import { Atkinson_Hyperlegible_Next } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
-const geist = Geist({
-  variable: "--font-geist",
-  subsets: ["latin"],
-  weight: "variable",
-});
-
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
-  subsets: ["latin"],
-  weight: "variable",
-  axes: ["opsz"],
-});
+// drawn by the Braille Institute so that letters are hard to mix up, which suits a page about reading letters
+const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin"], weight: "variable" });
 
 export const viewport: Viewport = {
-  themeColor: "#151517",
+  themeColor: "#ffffff",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  colorScheme: "dark",
+  colorScheme: "light",
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://cancer-fingerprints.vercel.app"),
-  title: "Cancer Fingerprints: what left its mark on a tumour's DNA?",
+  title: "Cancer Fingerprints: DNA remembers what damaged it",
   description:
-    "Explore real tumours and see, in plain English, which causes (tobacco, sunlight, a broken DNA spell-checker) their mutation patterns point to. Education and research only.",
+    "Smoke, sunlight and getting older each damage DNA in their own way. Damage some yourself, then work out what happened to real tumours. For learning only.",
   openGraph: {
     title: "Cancer Fingerprints",
     description:
-      "Tumours carry mutation patterns like fingerprints at a crime scene. Explore real TCGA tumours and what their patterns point to. Education only.",
+      "DNA remembers what damaged it. Damage some yourself, then work out what happened to real tumours.",
     url: "/",
     type: "website",
   },
   twitter: { card: "summary_large_image" },
-  // installed from the home screen on iPhone: full screen, dark status bar over the page
-  appleWebApp: { capable: true, title: "Fingerprints", statusBarStyle: "black-translucent" },
+  appleWebApp: { capable: true, title: "Fingerprints", statusBarStyle: "default" },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${newsreader.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">
+    <html lang="en" className={atkinson.variable}>
+      <body>
         {children}
         <Analytics />
       </body>
