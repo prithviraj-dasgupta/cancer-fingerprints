@@ -122,7 +122,7 @@ export default function Tour() {
   const words = [
     "This fingerprint is made of DNA letters. Tap Smoke to damage some.",
     `The ${COLOUR[first]} letters are the damage. Now tap ${other} and compare.`,
-    "See how the two left different marks? That's how you can tell what damaged a tumour.",
+    "See how the two left different marks? That’s how you can tell what damaged a tumour.",
     missed
       ? "Not quite. Its tall bars stand outside the grey band. Tap the other one."
       : "The black bars are the damage in a real tumour. Tap the cause whose tall bars stand in the grey band too.",

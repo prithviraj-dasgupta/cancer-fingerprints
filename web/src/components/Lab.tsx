@@ -18,7 +18,7 @@ const TOOLS: { key: Tool; button: string; n: number; from: "top" | "bottom" | "a
 const SAYS: Record<Tool, (n: number, swap: string) => string> = {
   tobacco: (n, swap) => `Smoke changed ${n} letters, most often from ${swap}.`,
   uv: (n, swap) => `Sunlight changed ${n} letters, nearly all from ${swap}.`,
-  background: (n) => `Getting older changed ${n} letters. It's slow, but it happens to everyone.`,
+  background: (n) => `Getting older changed ${n} letters. It’s slow, but it happens to everyone.`,
 };
 
 /** The top of the page: a healthy fingerprint of DNA, and three ways to damage it. */
@@ -57,7 +57,7 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
   return (
     <section className="lab wrap">
       <div className="lab-words">
-        <h1>DNA remembers what damaged it.</h1>
+        <h1>DNA remembers what damaged it</h1>
         <div className="lab-says" aria-live="polite">
           {last && swap ? (
             <p key={last.tool} className="swap">
@@ -79,6 +79,7 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
         <div className="tools" role="group" aria-label="Damage the DNA with">
           {TOOLS.map((t) => (
             <button key={t.key} className={`tool tool-${t.key}`} onClick={() => run(t)}>
+              <i style={{ background: causeOf(t.key).colour }} />
               {t.button}
             </button>
           ))}

@@ -16,7 +16,7 @@ export const CAUSES: Record<string, Cause> = {
     name: "Tobacco smoke",
     inline: "tobacco smoke",
     colour: "#d93a1e",
-    says: "Chemicals in tobacco smoke stick to DNA and cause a typical set of copying mistakes. Finding the pattern doesn't prove that this person smoked.",
+    says: "Chemicals in tobacco smoke stick to DNA and cause a typical set of copying mistakes. Finding the pattern doesn’t prove that this person smoked.",
   },
   uv: {
     name: "Sunlight",
@@ -26,7 +26,7 @@ export const CAUSES: Record<string, Cause> = {
   },
   apobec: {
     name: "Virus-fighting enzymes",
-    inline: "the body's own virus-fighting enzymes",
+    inline: "the body’s own virus-fighting enzymes",
     colour: "#0b9c82",
     says: "Our cells make enzymes that attack viruses by changing their DNA. Sometimes they change ours by mistake.",
   },
@@ -46,19 +46,19 @@ export const CAUSES: Record<string, Cause> = {
     name: "Oxygen damage (unproven)",
     inline: "oxygen damage (a theory)",
     colour: "#6f7d14",
-    says: "Normal cell chemistry makes reactive oxygen, which can damage DNA. Scientists suspect it causes this pattern but haven't proven it.",
+    says: "Normal cell chemistry makes reactive oxygen, which can damage DNA. Scientists suspect it causes this pattern but haven’t proven it.",
   },
   background: {
     name: "Ageing and unexplained",
     inline: "ageing or unexplained causes",
     colour: "#7650d4",
-    says: "Everyone's cells pick up small mistakes over a lifetime. Part of this is ordinary ageing. Part of it has no known cause.",
+    says: "Everyone’s cells pick up small mistakes over a lifetime. Part of this is ordinary ageing. Part of it has no known cause.",
   },
   unknown_other: {
     name: "Not known yet",
     inline: "a pattern nobody can explain yet",
     colour: "#4a4f59",
-    says: "Scientists have seen this pattern before but don't know what causes it.",
+    says: "Scientists have seen this pattern before but don’t know what causes it.",
   },
 };
 
@@ -67,8 +67,8 @@ export const causeOf = (key: string): Cause => CAUSES[key] ?? CAUSES.unknown_oth
 /** The result in one short line. The exact shares are listed beside it. */
 export function verdict(groups: [string, number][]): string {
   const [first, second] = groups;
-  if (first[1] >= 0.5) return `Mostly matches ${causeOf(first[0]).inline}.`;
+  if (first[1] >= 0.5) return `Mostly matches ${causeOf(first[0]).inline}`;
   if (second && first[1] - second[1] < 0.1)
-    return `A mix, led by ${causeOf(first[0]).inline}, then ${causeOf(second[0]).inline}.`;
-  return `A mix. The biggest part matches ${causeOf(first[0]).inline}.`;
+    return `A mix, led by ${causeOf(first[0]).inline}, then ${causeOf(second[0]).inline}`;
+  return `A mix: the biggest part matches ${causeOf(first[0]).inline}`;
 }

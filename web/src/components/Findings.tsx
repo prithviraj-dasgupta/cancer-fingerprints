@@ -15,13 +15,13 @@ export default function Findings({ g }: { g: Gallery }) {
   return (
     <div className="findings">
       <Card
-        title="Smokers' tumours carry more of the tobacco pattern"
+        title="Smokers’ tumours carry more of the tobacco pattern"
         plot={
           <StripPlot
             dots={lung.dots}
             rows={["Smokers\n(n=" + v.lung.n1 + ")", "Never smoked\n(n=" + v.lung.n2 + ")"]}
-            colours={[CAUSES.tobacco.colour, CAUSES.apobec.colour]}
-            label="Each dot is a lung adenocarcinoma. Smokers' tumours sit further right, showing a larger tobacco share."
+            colours={[CAUSES.tobacco.colour, "var(--soft)"]}
+            label="Each dot is a lung adenocarcinoma. Smokers’ tumours sit further right, showing a larger tobacco share."
           />
         }
         axis="Share of mutations matching the tobacco pattern (SBS4)"
@@ -66,7 +66,7 @@ export default function Findings({ g }: { g: Gallery }) {
           <StripPlot
             dots={bowel}
             rows={["Repair defect\n(MSI, n=" + v.crc.n1 + ")", "Repair intact\n(MSS, n=" + v.crc.n2 + ")"]}
-            colours={[CAUSES.mmr.colour, CAUSES.background.colour]}
+            colours={[CAUSES.mmr.colour, "var(--soft)"]}
             label="Each dot is a colon or rectal tumour. Repair-defect tumours sit far to the right."
           />
         }

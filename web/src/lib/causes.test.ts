@@ -12,13 +12,13 @@ describe("verdict", () => {
         ["tobacco", 0.73],
         ["background", 0.15],
       ]),
-    ).toBe("Mostly matches tobacco smoke.");
+    ).toBe("Mostly matches tobacco smoke");
     expect(
       verdict([
         ["uv", 0.45],
         ["background", 0.3],
       ]),
-    ).toBe("A mix. The biggest part matches sunlight.");
+    ).toBe("A mix: the biggest part matches sunlight");
     expect(
       verdict([
         ["apobec", 0.45],

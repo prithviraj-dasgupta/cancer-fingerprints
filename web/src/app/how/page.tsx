@@ -12,7 +12,7 @@ const g = gallery as unknown as Gallery;
 export const metadata: Metadata = {
   title: "The science behind Cancer Fingerprints",
   description:
-    "How Cancer Fingerprints compares a tumour's mutations with known mutational signatures, how well it works, and where it falls short. Education and research only.",
+    "How Cancer Fingerprints compares a tumour’s mutations with known mutational signatures, how well it works, and where it falls short. Education and research only.",
   alternates: { canonical: "/how" },
 };
 
@@ -29,7 +29,7 @@ export default function How() {
           </p>
         </section>
 
-        <section className="wrap part">
+        <section className="wrap part split">
           <h2>How it works</h2>
           <ol className="steps">
             <li>
@@ -49,14 +49,14 @@ export default function How() {
             <li>
               <h3>Find the best mix</h3>
               <p>
-                Non-negative least squares finds the mix of signatures that rebuilds the tumour&apos;s own pattern most
+                Non-negative least squares finds the mix of signatures that rebuilds the tumour&rsquo;s own pattern most
                 closely. It is standard maths, not a trained AI model.
               </p>
             </li>
             <li>
               <h3>Say how sure we are</h3>
               <p>
-                If the rebuilt pattern isn&apos;t close enough to the real one (cosine similarity under 0.90), the tumour
+                If the rebuilt pattern isn&rsquo;t close enough to the real one (cosine similarity under 0.90), the tumour
                 gets a warning.
               </p>
             </li>
@@ -67,34 +67,34 @@ export default function How() {
           <h2>Does it find what biology says it should?</h2>
           <p className="lede">
             Three checks, fixed before the results were seen. Each dot is one tumour. The numbers fit the expected
-            biology. They don&apos;t prove the cause of any single tumour.
+            biology. They don&rsquo;t prove the cause of any single tumour.
           </p>
           <Findings g={g} />
         </section>
 
-        <section id="limits" className="wrap part">
+        <section id="limits" className="wrap part split">
           <h2>Weak spots</h2>
           <ul className="plain-list">
-            <li>It matches a tumour to known signatures. It can&apos;t discover new ones.</li>
+            <li>It matches a tumour to known signatures. It can&rsquo;t discover new ones.</li>
             <li>
               Signatures with no known cause (SBS5, SBS40a) and ones that look alike can swap shares with each other, so
-              the home page groups them as &quot;ageing and unexplained&quot;.
+              the home page groups them as &ldquo;ageing and unexplained&rdquo;.
             </li>
             <li>Only the protein-coding part of the DNA (the exome) was read, so there are fewer mutations to go on.</li>
             <li>
-              &quot;Smoker&quot; here means a current smoker, or someone who quit within the last 15 years. Smoking
+              &ldquo;Smoker&rdquo; here means a current smoker, or someone who quit within the last 15 years. Smoking
               records can be wrong.
             </li>
-            <li>A pattern that matches tobacco doesn&apos;t show that a person smoked.</li>
+            <li>A pattern that matches tobacco doesn&rsquo;t show that a person smoked.</li>
           </ul>
         </section>
 
-        <section className="wrap part">
+        <section className="wrap part split">
           <h2>What is real on the home page, and what is a drawing</h2>
           <ul className="plain-list">
             <li>
               <b>The fingerprint is a drawing.</b> Its ridges and healthy letters are the same every time. In a
-              tumour&apos;s print, the coloured area is the real share of mutations matched to each cause. Where the
+              tumour&rsquo;s print, the coloured area is the real share of mutations matched to each cause. Where the
               colours sit means nothing.
             </li>
             <li>
@@ -102,26 +102,26 @@ export default function How() {
               The number of changes is made up.
             </li>
             <li>
-              <b>The game uses real tumours,</b> chosen because they are clear. The suspects&apos; patterns are averages
-              of clear TCGA tumours, not COSMIC&apos;s reference signatures.
+              <b>The game uses real tumours,</b> chosen because they are clear. The suspects&rsquo; patterns are averages
+              of clear TCGA tumours, not COSMIC&rsquo;s reference signatures.
             </li>
             <li>
               <b>The non-smoker in the game is not typical.</b> Its tumour is led by APOBEC enzymes. In most
-              non-smokers&apos; lung tumours here, that isn&apos;t the largest share.
+              non-smokers&rsquo; lung tumours here, that isn&rsquo;t the largest share.
             </li>
           </ul>
         </section>
 
-        <section id="run" className="wrap part">
+        <section id="run" className="wrap part split">
           <h2>Run it on your own data</h2>
           <p className="lede">
-            You can&apos;t upload a tumour here, because COSMIC&apos;s terms don&apos;t allow its data on a free public
+            You can&rsquo;t upload a tumour here, because COSMIC&rsquo;s terms don&rsquo;t allow its data on a free public
             website. The full tool is open source and runs on your own computer.
           </p>
           <CopyCommand text={`git clone ${REPO}`} />
         </section>
 
-        <section className="wrap part">
+        <section className="wrap part split">
           <h2>Sources</h2>
           <ul className="plain-list">
             <li>Tumours: TCGA open-access somatic mutations, from the NCI Genomic Data Commons (GRCh38, exome).</li>
