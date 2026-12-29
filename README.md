@@ -7,6 +7,9 @@ Reads a tumour's somatic mutations and explains, in plain English, what most lik
 
 ![The Cancer Fingerprints app showing a mutation spectrum, signature chart and plain-English summary](docs/img/app.png)
 
+**[Try the website: cancer-fingerprints.vercel.app](https://cancer-fingerprints.vercel.app)**. Damage some DNA,
+match real tumours to what damaged them, and look through the results. No science background needed.
+
 *Research and education only. Not for diagnosis or treatment decisions.*
 
 ## The crime scene
@@ -217,7 +220,7 @@ To profile and fit a single MAF with the command-line tool, use `fingerprints pr
 
 In the app, tick "Use the bundled synthetic example" to try it without any data, or upload a MAF
 with a `CONTEXT` column (GDC masked somatic MAFs have one) and choose lung, melanoma or colorectal.
-The public web app in [`web/`](web/) is a read-only gallery of precomputed TCGA results with no
+The [public website](https://cancer-fingerprints.vercel.app) (code in [`web/`](web/)) shows precomputed TCGA results with no
 COSMIC data in it (D10). Uploading your own MAF is not hosted: COSMIC's terms do not allow COSMIC
 data on a free-to-access platform, and permission would have to be requested from COSMIC first (D1). To try the app without
 installing anything, click **Open in GitHub Codespaces** at the top. It builds your own private

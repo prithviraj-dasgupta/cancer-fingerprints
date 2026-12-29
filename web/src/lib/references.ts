@@ -46,6 +46,12 @@ export interface Case {
   groups: [string, number][];
 }
 
+/** The stretch of the chart that holds a pattern's tall bars: everything at least a fifth of the tallest. */
+export function tallBars(pattern: number[]): [number, number] {
+  const tall = Math.max(...pattern) / 5;
+  return [pattern.findIndex((v) => v >= tall), pattern.findLastIndex((v) => v >= tall)];
+}
+
 /** Four puzzles, easiest first. The last one has no match among the suspects. */
 export const ROUNDS = [
   { preset: "skin", answer: "uv", min: 0.9 },

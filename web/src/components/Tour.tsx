@@ -20,6 +20,7 @@ const remember = () => {
 type First = "tobacco" | "uv" | "background";
 const COLOUR: Record<First, string> = { tobacco: "red", uv: "orange", background: "purple" };
 
+const PHONE = "(max-width: 55.99rem)";
 const STEPS = 5;
 /** What the ring points at in each step. The last step points at nothing. */
 const targetOf = (step: number, first: First) =>
@@ -35,6 +36,7 @@ export default function Tour() {
   const [missed, setMissed] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [ring, setRing] = useState<{ x: number; y: number; w: number; h: number } | null>(null);
+  const card = useRef<HTMLElement>(null);
   const at = useRef<{ step: number | null; first: First }>({ step: null, first: "tobacco" });
 
   const go = useCallback((next: number, tool?: First) => {
@@ -66,12 +68,13 @@ export default function Tour() {
         const now = at.current;
         if (signal === "start") return go(0);
         if (now.step === null) return;
+        if (signal === "next") return end();
         if (signal === "match") return go(4);
         if (signal === "miss") return setMissed(true);
         if (now.step === 0) go(1, signal);
         else if (now.step === 1 && signal !== now.first) go(2);
       }),
-    [go],
+    [go, end],
   );
 
   useEffect(() => {
@@ -84,7 +87,10 @@ export default function Tour() {
   // bring the step's target into view and keep the ring around it, also when the page reflows
   const target = step === null || leaving ? null : targetOf(step, first);
   useEffect(() => {
-    document.documentElement.toggleAttribute("data-tour", step !== null && !leaving);
+    const root = document.documentElement;
+    const tall = (card.current?.offsetHeight ?? 0) + 24;
+    if (step !== null && !leaving) root.setAttribute("data-tour", String(step));
+    root.style.setProperty("--tour", `${tall}px`); // what the card covers, so scrolling can clear it
     const el = target ? document.querySelector<HTMLElement>(target) : null;
     const place = () => {
       const r = el?.getBoundingClientRect();
@@ -92,20 +98,24 @@ export default function Tour() {
     };
     const ro = new ResizeObserver(place);
     ro.observe(document.body);
-    if (el && step !== null) {
+    // a wrong pick only changes the words, and the game scrolls to its own answer
+    if (el && step !== null && !missed) {
       if (step === 3) {
         // show the whole game if it fits above the tour card, otherwise at least the choices
         const game = document.querySelector("#play .game");
-        const needs = el.getBoundingClientRect().bottom - (game?.getBoundingClientRect().top ?? 0) + 190;
+        const needs = el.getBoundingClientRect().bottom - (game?.getBoundingClientRect().top ?? 0) + tall + 16;
         if (needs < innerHeight) game?.scrollIntoView();
         else el.scrollIntoView({ block: "end" });
-      } else if (step !== 2) el.scrollIntoView({ block: "nearest" });
+      } else el.scrollIntoView({ block: "nearest" });
     }
+    // on a phone the card stands in for the game's own button, so the keyboard goes there
+    if (step === 4 && !leaving && matchMedia(PHONE).matches)
+      card.current?.querySelector<HTMLElement>(".tour-next")?.focus({ preventScroll: true });
     return () => {
       ro.disconnect();
-      document.documentElement.removeAttribute("data-tour");
+      root.removeAttribute("data-tour");
     };
-  }, [step, target, leaving]);
+  }, [step, target, leaving, missed]);
 
   if (step === null) return null;
   const other = first === "uv" ? "Smoke" : "Sunlight";
@@ -114,9 +124,9 @@ export default function Tour() {
     `The ${COLOUR[first]} letters are the damage. Now tap ${other} and compare.`,
     "See how the two left different marks? That's how you can tell what damaged a tumour.",
     missed
-      ? "Not quite. Look for tall bars in the same places, then tap another one."
-      : "The black bars are the damage in a real tumour. Tap the pattern whose tall bars stand in the same places.",
-    "You matched a real tumour to its cause. Solve the other three, or scroll down to explore more.",
+      ? "Not quite. Its tall bars stand outside the grey band. Tap the other one."
+      : "The black bars are the damage in a real tumour. Tap the cause whose tall bars stand in the grey band too.",
+    "You matched a real tumour to its cause. Three more to go.",
   ][step];
 
   return (
@@ -130,15 +140,19 @@ export default function Tour() {
       )}
       <aside
         className="tour"
+        ref={card}
+        data-step={step}
         aria-label="Quick tour"
         data-leaving={leaving ? "" : undefined}
         onAnimationEnd={(e) => {
           if (leaving && e.target === e.currentTarget) setStep(null);
         }}
       >
-        <p key={words} className="swap" aria-live="polite">
-          {words}
-        </p>
+        <div aria-live="polite">
+          <p key={words} className="swap">
+            {words}
+          </p>
+        </div>
         <div className="tour-row">
           <span className="tour-dots" role="img" aria-label={`Step ${step + 1} of ${STEPS}`}>
             {Array.from({ length: STEPS }, (_, i) => (
@@ -156,8 +170,8 @@ export default function Tour() {
             </button>
           )}
           {step === 4 && (
-            <button className="tour-next" onClick={end}>
-              Got it
+            <button className="tour-next" onClick={() => tell("next")}>
+              Next tumour
             </button>
           )}
         </div>
