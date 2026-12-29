@@ -18,17 +18,25 @@ export function StripPlot({
   const H = rows.length * rowH + 38;
   const plotW = W - left - 18;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label} className="h-auto w-full">
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       {[0, 0.25, 0.5, 0.75, 1].map((v) => (
         <g key={v}>
           <line x1={left + v * plotW} x2={left + v * plotW} y1={4} y2={rows.length * rowH + 4} stroke="var(--line)" />
-          <text x={left + v * plotW} y={H - 8} textAnchor="middle" fontSize={13} fill="var(--muted)">
+          <text x={left + v * plotW} y={H - 8} textAnchor="middle" fontSize={13} fill="var(--soft)">
             {Math.round(v * 100)}%
           </text>
         </g>
       ))}
       {rows.map((r, i) => (
-        <text key={r} x={left - 10} y={i * rowH + rowH / 2 + 8} textAnchor="end" fontSize={15} fontWeight={600} fill="var(--ink)">
+        <text
+          key={r}
+          x={left - 10}
+          y={i * rowH + rowH / 2 + 8}
+          textAnchor="end"
+          fontSize={15}
+          fontWeight={600}
+          fill="var(--ink)"
+        >
           {r.split("\n").map((line, j) => (
             <tspan key={line} x={left - 10} dy={j === 0 ? -4 : 18}>
               {line}

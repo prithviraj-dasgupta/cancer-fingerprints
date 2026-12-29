@@ -1,4 +1,3 @@
-import { summarise } from "./summary";
 import type { Gallery, Tumour } from "./types";
 
 export interface Dot {
@@ -49,8 +48,4 @@ export function jitter(id: string): number {
   let h = 2166136261;
   for (let i = 0; i < id.length; i++) h = Math.imul(h ^ id.charCodeAt(i), 16777619);
   return ((h >>> 0) % 1000) / 1000 - 0.5;
-}
-
-export function topGroupLabel(t: Tumour, g: Gallery): string {
-  return g.groups[summarise(t.f, t.n, t.cos, g).groups[0][0]]?.label ?? "";
 }

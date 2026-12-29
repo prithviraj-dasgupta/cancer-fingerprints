@@ -1,795 +1,726 @@
-@import "tailwindcss";
-
 /*
- * Dark "prism" theme. Tokens follow the hero spec (bg #151517, ink #ededed ...). The old H&E names
- * (haem, eosin, amber) are kept so the explorer and charts keep working; they now hold dark-theme values.
+ * The page is black on white. The only colours on it stand for damage, so colour always means something.
  */
 :root {
-  --bg: #151517;
-  --bg-2: #1b1b1e;
-  --ink: #ededed;
-  --muted: #a1a1a1;
-  --dim: #8b8b91; /* at least 4.5:1 on both page backgrounds */
-  --line: rgba(255, 255, 255, 0.12);
-  --chip: rgba(255, 255, 255, 0.04);
-  --gutter: clamp(16px, 2.6vw, 28px);
-  /* one set of curves for the whole page */
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-
-  --paper: var(--bg);
-  --surface: var(--bg-2);
-  --haem: #b9b6ff;
-  --haem-soft: rgba(255, 255, 255, 0.07);
-  --eosin: #f38fb5;
-  --eosin-soft: rgba(243, 143, 181, 0.12);
-  --amber: #f5c86a;
-  --amber-soft: rgba(245, 200, 106, 0.1);
+  --ink: #0a0a0a;
+  --soft: #565b64;
+  --line: #d9dbdf;
+  --smoke: #d93a1e;
+  --sun: #f2a01c;
+  --age: #7650d4;
+  --gap: clamp(1.25rem, 5vw, 4rem);
 }
 
-@theme inline {
-  --color-paper: var(--paper);
-  --color-surface: var(--surface);
-  --color-ink: var(--ink);
-  --color-muted: var(--muted);
-  --color-dim: var(--dim);
-  --color-line: var(--line);
-  --color-chip: var(--chip);
-  --color-haem: var(--haem);
-  --color-haem-soft: var(--haem-soft);
-  --color-eosin: var(--eosin);
-  --color-eosin-soft: var(--eosin-soft);
-  --color-amber: var(--amber);
-  --color-amber-soft: var(--amber-soft);
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-serif: var(--font-newsreader), "Times New Roman", serif;
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
 }
 
 html {
-  background: var(--bg); /* iOS overscroll and the area under the home bar stay page-coloured */
-  scroll-behavior: smooth;
-  color-scheme: dark;
-  /* phone basics: no grey flash on tap, no font inflation in landscape */
-  -webkit-tap-highlight-color: transparent;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
-}
-
-/* taps fire at once (no double-tap-zoom wait), and holding a control doesn't select its label */
-button,
-a,
-summary,
-[role="tab"] {
-  touch-action: manipulation;
-}
-button,
-summary,
-[role="tab"] {
-  -webkit-user-select: none;
-  user-select: none;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--bg);
+  background: #fff;
   color: var(--ink);
+  font: 400 1.125rem/1.5 var(--font-atkinson), system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
-:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-  border-radius: 6px;
+h1,
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  text-wrap: balance;
 }
-
-/*
- * Explorer bars. The width is a scaleX set inline, so picking another tumour morphs every bar to its
- * new length instead of swapping. They start at 0 until their list first scrolls into view.
- */
-.bar-fill {
-  transform-origin: left;
-  transition: transform 700ms var(--ease-out);
+h1 {
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
 }
-[data-armed]:not([data-run]) .bar-fill {
-  transform: scaleX(0) !important;
+h2 {
+  font-size: clamp(2.2rem, 5.2vw, 4.25rem);
 }
-@starting-style {
-  .bar-fill {
-    transform: scaleX(0) !important;
-  }
+h3 {
+  font-size: 1.35rem;
+  line-height: 1.2;
+  letter-spacing: -0.015em;
 }
-
-/* the 96-channel fingerprint: each bar is a scaleY from the baseline, so it grows and morphs too */
-.spec-bar {
-  transform-box: fill-box;
-  transform-origin: bottom;
-  transition: transform 650ms var(--ease-out);
-  transition-delay: calc(var(--i) * 3ms);
+p {
+  text-wrap: pretty;
 }
-[data-armed]:not([data-run]) .spec-bar {
-  transform: scaleY(0) !important;
+a {
+  color: inherit;
+  text-underline-offset: 0.18em;
 }
-
-/* text that changes with the tumour fades in rather than snapping */
-.swap {
-  animation: swap-in 420ms var(--ease-out) both;
-}
-@keyframes swap-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-    filter: blur(2px);
-  }
-}
-
-/* press feedback: the control dips the instant a finger or mouse goes down */
-.press {
-  transition:
-    transform 160ms var(--ease-out),
-    background-color 160ms ease,
-    border-color 160ms ease,
-    color 160ms ease,
-    opacity 160ms ease;
-}
-.press:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
-/* tumour-kind tabs: a white copy of the row, clipped to the active tab, slides between them */
-.tabs-scroll {
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--gutter-x), #000 calc(100% - var(--gutter-x)), transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 var(--gutter-x), #000 calc(100% - var(--gutter-x)), transparent);
-}
-.tabs-scroll::-webkit-scrollbar {
-  display: none;
-}
-.tab-overlay {
-  opacity: 0;
-}
-[data-ready] > .tab-overlay {
-  opacity: 1;
-}
-[data-anim] > .tab-overlay {
-  transition: clip-path 380ms var(--ease-out);
-}
-/* once the sliding copy is measured, every real tab draws unselected beneath it */
-[data-ready] > .tab[aria-selected="true"] {
-  border-color: var(--line);
-  background: var(--chip);
-  color: var(--muted);
-}
-
-/* summary chevron instead of the browser's triangle */
-summary {
+ul,
+ol {
   list-style: none;
 }
-summary::-webkit-details-marker {
-  display: none;
-}
-.chev {
-  transition: transform 220ms var(--ease-out);
-}
-details[open] .chev {
-  transform: rotate(90deg);
-}
-
-/* ------------------------------------------------- scroll motion (Motion.tsx) -- */
-/* Server HTML shows the final state; data-armed rewinds it, data-run plays it. */
-
-.odo {
-  position: relative;
-  display: inline-block;
-  font-variant-numeric: tabular-nums;
-}
-.odo-size {
-  visibility: hidden;
-}
-.odo-roll {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  white-space: pre;
-}
-.odo-col {
-  display: block;
-  height: 1lh;
-  overflow: hidden;
-}
-.odo-stack {
-  display: block;
-  transform: translateY(calc(var(--d) * -10%));
-}
-.odo-stack > span {
-  display: block;
-  height: 1lh;
-}
-.odo[data-armed]:not([data-run]) .odo-stack {
-  transform: translateY(0);
-}
-.odo[data-run] .odo-stack {
-  transition: transform 850ms cubic-bezier(0.23, 1, 0.32, 1);
-  transition-delay: calc(var(--i) * 35ms);
-}
-
-.reveal[data-armed]:not([data-run]) {
-  opacity: 0;
-  transform: translateY(14px);
-}
-.reveal[data-run] {
-  transition:
-    opacity 600ms cubic-bezier(0.23, 1, 0.32, 1),
-    transform 600ms cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-/* children enter one after another; delays shrink as the list goes on so long lists never drag */
-.stagger[data-armed]:not([data-run]) > * {
-  opacity: 0;
-  transform: translateY(16px);
-}
-.stagger[data-run] > * {
-  transition:
-    opacity 700ms var(--ease-out),
-    transform 700ms var(--ease-out);
-}
-.stagger[data-run] > :nth-child(2) {
-  transition-delay: 70ms;
-}
-.stagger[data-run] > :nth-child(3) {
-  transition-delay: 130ms;
-}
-.stagger[data-run] > :nth-child(4) {
-  transition-delay: 180ms;
-}
-.stagger[data-run] > :nth-child(n + 5) {
-  transition-delay: 220ms;
-}
-
-.dc {
-  position: relative;
-}
-.dc[data-s] {
-  color: transparent;
-}
-/* the stand-in box always exists (empty when resolved): adding or removing it would re-kern the line */
-.dc::after {
-  content: attr(data-s);
-  position: absolute;
-  inset: 0; /* left-aligned: the stand-in letter starts where the real one does */
-  color: var(--haem);
-}
-
-/* ------------------------------------------------------------- hero -- */
-
-.hero {
-  position: relative;
-  min-height: 100vh;
-  min-height: 100svh;
-  isolation: isolate;
-  overflow: hidden;
-  background: var(--bg);
-}
-.hero a {
-  color: inherit;
-  text-decoration: none;
-}
-.hero button {
+button {
   font: inherit;
   color: inherit;
   background: none;
   border: 0;
   cursor: pointer;
+  touch-action: manipulation;
 }
-.hero .stage {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  touch-action: pan-y;
-  opacity: 0;
-  animation: fade 1.6s 0.2s ease forwards;
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
 }
-.hero .stage canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-.hero #fx {
-  mix-blend-mode: screen;
-}
-/* a dark wash under the copy column, so small text stays readable when the rainbow sweeps across it */
-.hero .stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(90deg, rgba(21, 21, 23, 0.72) 0%, rgba(21, 21, 23, 0.5) 30%, rgba(21, 21, 23, 0) 48%);
-}
-@media (max-width: 819px) {
-  .hero .stage::after {
-    background: linear-gradient(180deg, rgba(21, 21, 23, 0.6) 0%, rgba(21, 21, 23, 0.45) 45%, rgba(21, 21, 23, 0) 62%);
-  }
+h3:focus,
+.game-count:focus {
+  outline: none;
 }
 
-.hero .nav {
-  position: relative;
-  z-index: 2;
+.wrap {
+  width: min(100%, 82rem);
+  margin-inline: auto;
+  padding-inline: var(--gap);
+}
+.part {
+  padding-block: clamp(4.5rem, 11vw, 9rem);
+  scroll-margin-top: 0;
+}
+.lede {
+  max-width: 36em;
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.35rem);
+  line-height: 1.45;
+}
+.quiet {
+  color: var(--soft);
+  font-size: 1rem;
+}
+.link {
+  display: inline;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  color: inherit;
+  white-space: nowrap;
+}
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: 0 1.5rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.5rem;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+.button.plain {
+  background: none;
+  color: var(--ink);
+}
+.button:active,
+.tool:active,
+.suspect:active {
+  transform: translateY(2px);
+}
+
+/* top bar */
+.top {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  /* clear the notch when installed full screen on a phone */
-  padding: calc(14px + env(safe-area-inset-top, 0px)) var(--gutter) 14px;
-  height: calc(64px + env(safe-area-inset-top, 0px));
+  padding-block: 1rem;
 }
-.hero .brand {
-  display: flex;
+.top a {
+  display: inline-flex;
   align-items: center;
-  gap: 14px;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
 }
-.hero .brand-mark {
+.top nav a {
+  font-weight: 400;
+  text-decoration: underline;
+}
+
+.print {
+  display: block;
+  width: 100%;
+  aspect-ratio: 42 / 54;
+  font-family: var(--font-atkinson), system-ui, sans-serif;
+  touch-action: pan-y;
+}
+
+/* 1. damage some DNA */
+.lab {
   display: grid;
-  place-items: center;
+  gap: 1rem;
+  padding-block: 0.25rem 1rem;
+}
+.lab-says {
+  /* room for the longest message, so the buttons never move under a thumb */
+  min-height: 6.75rem;
+  max-width: 34em;
+  margin-top: 0.9rem;
+}
+.lab-print {
+  width: min(100%, 23rem);
+  margin: 0.25rem auto 0;
+}
+.tools {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr;
+  gap: 0.5rem;
+}
+.tool {
+  min-height: 3.5rem;
+  padding: 0 0.5rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+  color: var(--ink);
+}
+.tool-tobacco {
+  background: var(--smoke);
   color: #fff;
 }
-.hero .brand-slash {
-  color: var(--dim);
-  font-size: 22px;
-  font-weight: 300;
-  transform: translateY(-1px);
+.tool-uv {
+  background: var(--sun);
 }
-.hero .brand-name {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-  line-height: 1;
+.tool-background {
+  background: var(--age);
+  color: #fff;
 }
-.hero .links {
-  display: flex;
-  gap: 20px;
-  margin-left: 12px;
-}
-.hero .links a {
-  font-size: 14px;
-  color: var(--muted);
-  transition: color 0.2s;
-}
-@media (hover: hover) and (pointer: fine) {
-.hero .links a:hover {
-  color: var(--ink);
-}
-}
-.hero .right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.hero .ask {
-  display: inline-flex;
-  align-items: center;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  background: var(--chip);
-  transition:
-    background 0.2s,
-    border-color 0.2s;
-}
-@media (hover: hover) and (pointer: fine) {
-.hero .ask:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.22);
-}
-}
-.hero .icon-btn {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  transition: background 0.2s;
-}
-@media (hover: hover) and (pointer: fine) {
-.hero .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-}
-.hero .menu {
-  display: none;
-}
-.hero .menu-panel {
-  position: absolute;
-  top: calc(58px + env(safe-area-inset-top, 0px));
-  right: var(--gutter);
-  display: flex;
-  flex-direction: column;
-  min-width: 200px;
-  padding: 6px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: rgba(27, 27, 30, 0.92);
-  backdrop-filter: blur(12px);
-}
-.hero .menu-panel a {
-  padding: 10px 12px;
-  border-radius: 6px;
-  font-size: 15px;
-  color: var(--muted);
-}
-@media (hover: hover) and (pointer: fine) {
-.hero .menu-panel a:hover {
-  color: var(--ink);
-  background: rgba(255, 255, 255, 0.06);
-}
+@media (min-width: 56rem) {
+  .lab {
+    grid-template: "words print" auto "tools print" 1fr / 1.25fr 1fr;
+    column-gap: 4rem;
+    row-gap: 1.5rem;
+    align-items: start;
+    padding-block: 1rem 3rem;
+  }
+  .lab-words {
+    grid-area: words;
+    padding-top: clamp(0rem, 10svh, 7rem);
+  }
+  .lab-says {
+    margin-top: 1.75rem;
+    font-size: 1.35rem;
+    line-height: 1.45;
+  }
+  .lab-print {
+    grid-area: print;
+    width: min(100%, calc((100svh - 7rem) * 42 / 54));
+    min-width: 24rem;
+    justify-self: end;
+    margin: 0;
+  }
+  .lab-tools {
+    grid-area: tools;
+    max-width: 34rem;
+  }
 }
 
-.hero .copy {
+@media (max-width: 23rem) {
+  .top {
+    font-size: 1rem;
+  }
+  .lab-says {
+    min-height: 8.75rem;
+  }
+  .tool {
+    padding: 0 0.25rem;
+    font-size: 1rem;
+  }
+}
+
+/* 2. the matching game */
+.intro {
+  max-width: 44rem;
+}
+.intro p {
+  margin-top: 1.25rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.35rem);
+  line-height: 1.45;
+}
+.pattern {
+  display: block;
+  width: 100%;
+}
+.pattern rect {
+  transition: transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.game {
+  display: grid;
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+  scroll-margin-top: 1rem;
+}
+.game-count {
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+.game-chart .pattern {
+  height: clamp(13rem, 34svh, 26rem);
+}
+.game-key {
+  margin-top: 0.5rem;
+  min-height: 1.5rem;
+  color: var(--soft);
+  font-size: 1rem;
+}
+/* before a pick, the hint sits in the empty half where the pattern will appear */
+.game-key[data-empty] {
   position: relative;
-  z-index: 1;
-  min-height: calc(100svh - 64px);
+  top: calc(clamp(13rem, 34svh, 26rem) * -0.32);
+  text-align: center;
+}
+.suspects {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.625rem;
+}
+.suspect {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 0 var(--gutter) 64px;
-  max-width: 560px;
-  pointer-events: none;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-height: 6.25rem;
+  padding: 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.15;
 }
-.hero .copy > * {
-  pointer-events: auto;
-}
-/* a soft dark halo behind the words so they stay readable when the rainbow passes under them */
-.hero .copy {
-  text-shadow:
-    0 0 18px rgba(21, 21, 23, 0.55),
-    0 1px 2px rgba(21, 21, 23, 0.5);
-}
-.hero .wordmark {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(60px, 6.8vw, 100px);
-  line-height: 0.9;
-  letter-spacing: -0.035em;
-  font-variation-settings: "opsz" 72;
-  margin-bottom: clamp(14px, 1.8vw, 22px);
-}
-.hero .wordmark span {
-  display: block;
-}
-.hero .lede {
-  font-size: clamp(26px, 2.7vw, 40px);
-  line-height: 1.2;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  margin-bottom: clamp(24px, 2.6vw, 36px);
-}
-.hero .lede span {
-  display: block;
-}
-.hero .note {
-  margin-top: 22px;
-  font-size: 16px; /* same size as the button: the hero keeps to three text sizes */
-  color: var(--muted);
-}
-/* the one action in the hero: a solid button, then an optional round tilt toggle beside it */
-.hero .cta-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.hero .cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  height: 48px;
-  padding: 0 20px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: var(--bg);
-  font-size: 16px;
-  font-weight: 600;
-  text-shadow: none;
-  transition:
-    background 0.2s ease,
-    transform 160ms var(--ease-out);
-}
-.hero .cta svg {
-  transition: transform 200ms var(--ease-out);
-}
-@media (hover: hover) and (pointer: fine) {
-  .hero .cta:hover {
-    background: #fff;
+@media (max-width: 40rem) {
+  /* four in a row, so the chart, the suspects and the answer fit on one phone screen */
+  .suspects {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.375rem;
   }
-  .hero .cta:hover svg {
-    transform: translateY(2px);
+  .suspect {
+    justify-content: flex-start;
+    padding: 0.5rem 0.4rem;
+    font-size: 0.875rem;
   }
 }
-.hero .cta:active {
-  transform: scale(0.97);
+.suspect .pattern {
+  height: 2.75rem;
+  color: var(--c);
 }
-.hero .tilt-btn {
-  width: 48px;
-  height: 48px;
+.suspect-none {
+  font-size: 2.6rem;
+  font-weight: 800;
+  line-height: 2.75rem;
+}
+.suspect:disabled {
+  cursor: default;
+}
+.suspect[data-state="wrong"] {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+.suspect[data-state="right"] {
+  border-color: var(--c);
+  background: var(--c);
+  color: #fff;
+}
+.suspect[data-state="right"] .pattern {
+  color: #fff;
+}
+.game-says {
+  scroll-margin-block: 1rem;
+  min-height: 9.5rem;
+  margin-top: 1rem;
+}
+.game-says .button,
+.game-over .button {
+  margin-top: 1rem;
+}
+.game-over {
+  margin-top: 2.5rem;
+  padding-top: 2rem;
+  border-top: 2px solid var(--ink);
+  scroll-margin-top: 1rem;
+}
+.game-over h3 {
+  font-size: clamp(1.6rem, 3vw, 2.25rem);
+}
+.game-over > p {
+  max-width: 38em;
+  margin-top: 0.75rem;
+}
+.four {
   display: grid;
-  place-items: center;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(21, 21, 23, 0.5);
-  color: var(--ink);
-  transition: transform 160ms var(--ease-out);
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem 1.25rem;
+  margin-block: 2rem 1rem;
 }
-.hero .tilt-btn:active {
-  transform: scale(0.95);
+.four li {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.four strong {
+  margin-top: 0.75rem;
+}
+.four span {
+  color: var(--soft);
+  font-size: 1rem;
+}
+.four i,
+.game-key i,
+.shares i {
+  display: inline-block;
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  margin-right: 0.4em;
+  border-radius: 50%;
+}
+@media (min-width: 56rem) {
+  .game {
+    grid-template-columns: 1.5fr 1fr;
+    gap: 3.5rem;
+  }
+  .four {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2.5rem;
+  }
 }
 
-/* /how: the same top bar without the full-screen hero */
-.hero.hero-bar {
-  min-height: 0;
-  overflow: visible;
-  z-index: 10;
+/* 3. the one dark moment on the page */
+.night {
+  background: #000;
+  color: #fff;
+  padding-block: clamp(4.5rem, 11vw, 9rem);
+}
+.night h2 {
+  max-width: 14em;
+}
+.two {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin-top: 2.5rem;
+}
+.two figcaption {
+  max-width: 17em;
+  margin-top: 1.25rem;
+  line-height: 1.3;
+}
+.two b {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: clamp(2.5rem, 7vw, 5rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.night-words {
+  display: grid;
+  gap: 1.25rem;
+  max-width: 38rem;
+  margin-top: 3rem;
+}
+.two .night-words {
+  grid-column: 1 / -1;
+  margin-top: 1.5rem;
+}
+@media (min-width: 56rem) {
+  .two {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4rem;
+  }
+  .two .night-words {
+    grid-column: auto;
+    align-content: center;
+    margin: 0;
+  }
+}
+
+/* 4. look at a real tumour */
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 2rem;
+}
+.kinds button {
+  min-height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  font-size: 1rem;
+}
+.kinds [aria-pressed="true"] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: #fff;
+}
+.tumour-wait {
+  min-height: 40rem;
+  padding-top: 2rem;
+  color: var(--soft);
+}
+.tumour {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+.tumour-print {
+  width: min(100%, 21rem);
+  margin-inline: auto;
+}
+.tumour-words {
+  min-width: 0;
+}
+.tumour h3 {
+  font-size: clamp(1.75rem, 3.2vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.warn {
+  margin-top: 1rem;
+  padding-left: 1rem;
+  border-left: 4px solid var(--ink);
+}
+.shares {
+  margin-block: 1.5rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.shares li {
   border-bottom: 1px solid var(--line);
 }
-
-/* page-to-page: the new page fades in (opacity only, so nothing shifts) */
-.page-in {
-  animation: page-in 320ms var(--ease-out) both;
+.shares button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 3.25rem;
+  text-align: left;
 }
-@keyframes page-in {
-  from {
-    opacity: 0;
+.shares button span {
+  flex: 1;
+}
+.shares b {
+  font-variant-numeric: tabular-nums;
+}
+.shares p {
+  padding: 0 0 1rem 1.35rem;
+}
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.625rem;
+  margin-top: 1.5rem;
+}
+.manual {
+  display: block;
+  margin-top: 1rem;
+}
+.manual input {
+  display: block;
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.25rem;
+  padding: 0 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+.nerd {
+  margin-top: 2rem;
+  font-size: 1rem;
+}
+.nerd summary {
+  min-height: 2.75rem;
+  cursor: pointer;
+  color: var(--soft);
+}
+.nerd .pattern {
+  height: 7rem;
+  margin-block: 1rem;
+}
+.nerd table {
+  width: 100%;
+  margin-top: 1rem;
+  border-collapse: collapse;
+  text-align: left;
+}
+.nerd th,
+.nerd td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+@media (min-width: 56rem) {
+  .tumour {
+    grid-template-columns: 1fr 1.15fr;
+    gap: 5rem;
+    align-items: start;
+    margin-top: 3rem;
+  }
+  .tumour-print {
+    width: min(100%, 30rem);
+    margin: 0;
   }
 }
 
-.hero .rise {
-  opacity: 0;
-  transform: translateY(12px);
-  animation: rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) forwards;
+/* 5. limits, science page, footer */
+.limits {
+  padding-top: 0;
 }
-.hero .copy > .rise:nth-child(2) {
-  animation-delay: 0.08s;
+.limits ul {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 2rem;
 }
-.hero .copy > .rise:nth-child(3) {
-  animation-delay: 0.16s;
+.limits b {
+  display: block;
+  font-size: 1.35rem;
+  letter-spacing: -0.015em;
 }
-.hero .copy > .rise:nth-child(4) {
-  animation-delay: 0.24s;
+.science h1 {
+  margin-top: clamp(1.5rem, 6vw, 5rem);
 }
-.hero .copy > .rise:nth-child(5) {
-  animation-delay: 0.32s;
+.science .part {
+  padding-block: clamp(2.5rem, 6vw, 5rem);
 }
-.hero .copy > .rise:nth-child(6) {
-  animation-delay: 0.4s;
+.science h2 {
+  max-width: 18em;
+  font-size: clamp(1.9rem, 3.6vw, 2.75rem);
 }
-@keyframes rise {
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.science .button {
+  margin-top: 1.5rem;
 }
-@keyframes fade {
-  to {
-    opacity: 1;
-  }
+.steps {
+  display: grid;
+  gap: 2rem 4rem;
+  margin-top: 2rem;
+  counter-reset: s;
 }
-
-@media (max-width: 960px) {
-  .hero .links {
-    gap: 14px;
-  }
+.steps li {
+  counter-increment: s;
 }
-@media (max-width: 819px) {
-  .hero .links,
-  .hero .ask {
-    display: none;
-  }
-  .hero .menu {
-    display: grid;
-  }
-  .hero .copy {
-    justify-content: flex-start;
-    min-height: 0;
-    padding-top: clamp(28px, 7svh, 64px);
-    padding-bottom: 0;
-    max-width: 100%;
-  }
-  .hero {
-    min-height: max(100svh, 720px);
-  }
+.steps h3::before {
+  content: counter(s) ". ";
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .bar-fill,
-  .hero .rise,
-  .hero .stage {
-    animation: none;
-    opacity: 1;
-    transform: none;
-  }
+.steps p {
+  max-width: 34em;
+  margin-top: 0.4rem;
 }
-
-/* ------------------------------------------------------------------------------------------------
- * Phones and tablets: a pre-rendered still of the prism instead of the live 3D scene, shown above
- * the title like a product shot. Every moving part is transform or opacity, so the GPU compositor
- * does it without the page. The media query matches LIVE_QUERY in PrismHero.tsx, so the layout is
- * right before any JavaScript runs.
- * ---------------------------------------------------------------------------------------------- */
-.hero .still {
-  display: none;
-  position: absolute;
-  top: 40px;
-  left: -15vw;
-  width: 130vw;
-  aspect-ratio: 1400 / 940;
-  will-change: transform;
-  -webkit-mask-image: radial-gradient(ellipse 70% 62% at 50% 52%, #000 50%, transparent 100%);
-  mask-image: radial-gradient(ellipse 70% 62% at 50% 52%, #000 50%, transparent 100%);
+.plain-list {
+  display: grid;
+  gap: 0.9rem;
+  max-width: 44em;
+  margin-top: 1.75rem;
+  padding-left: 1.1em;
+  list-style: disc;
 }
-.hero .still img {
+.findings {
+  display: grid;
+  gap: 3.5rem;
+  margin-top: 2.5rem;
+}
+.finding-plot svg {
   display: block;
   width: 100%;
   height: auto;
 }
-/* the light slowly breathes: a soft, brighter copy of the still fading in and out */
-.hero .still .sheen {
-  position: absolute;
-  inset: 0;
-  background: url("/prism-still.webp") center / 100% 100% no-repeat;
-  filter: blur(14px) saturate(1.4);
-  mix-blend-mode: screen;
-  opacity: 0;
-  animation: breathe 7s ease-in-out 1.8s infinite;
+.finding-words {
+  display: grid;
+  gap: 0.75rem;
+  align-content: start;
 }
-@keyframes breathe {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  50% {
-    opacity: 0.55;
-  }
+.finding h3 {
+  margin-bottom: 1rem;
 }
-.hero.is-still canvas {
-  display: none;
+.copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  max-width: 46rem;
+  margin-top: 1.75rem;
 }
-@media not ((pointer: fine) and (min-width: 820px)) {
-  .hero .still {
-    display: block;
-  }
-  .hero .stage::after {
-    display: none;
-  }
-  .hero .copy {
-    min-height: 0;
-    justify-content: flex-start;
-    padding-top: min(68vw, 560px);
-    padding-bottom: 48px;
-  }
+.copy code {
+  flex: 1 1 18rem;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+  border: 2px solid var(--line);
+  border-radius: 0.5rem;
+  font: 1rem/1.4 ui-monospace, monospace;
+  overflow-wrap: anywhere;
 }
-@media (min-width: 700px) and (not ((pointer: fine) and (min-width: 820px))) {
-  /* tablets: a smaller shot, sized to the height too, so the button is on screen in landscape */
-  .hero .still {
-    width: min(90vw, 100svh);
-    left: calc((100vw - min(90vw, 100svh)) / 2);
-    /* its sides are on screen here, so the light fades out before the picture's edge */
-    -webkit-mask-image: radial-gradient(ellipse 50% 56% at 50% 52%, #000 45%, transparent 100%);
-    mask-image: radial-gradient(ellipse 50% 56% at 50% 52%, #000 45%, transparent 100%);
-  }
-  .hero .copy {
-    padding-top: min(52vw, 44svh);
-  }
+.copy .button {
+  margin: 0;
 }
-@media (orientation: landscape) and (max-height: 500px) and (not ((pointer: fine) and (min-width: 820px))) {
-  /* a phone on its side: words on the left, prism on the right */
-  .hero {
-    min-height: 100svh;
-  }
-  .hero .still {
-    top: 24px;
-    left: 42vw;
-    width: 58vw;
-  }
-  .hero .copy {
-    padding-top: 0;
-    padding-bottom: 24px;
-  }
+.foot {
+  display: grid;
+  gap: 1rem;
+  padding-block: 2.5rem calc(3rem + env(safe-area-inset-bottom, 0px));
 }
-@media (prefers-reduced-motion: reduce) {
-  .hero .still .sheen {
-    animation: none;
+.foot::before {
+  content: "";
+  border-top: 2px solid var(--ink);
+  margin-bottom: 1rem;
+}
+.foot p {
+  max-width: 40em;
+}
+.foot nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.5rem;
+}
+.foot nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-weight: 700;
+}
+@media (min-width: 56rem) {
+  .limits ul {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 3rem;
+  }
+  .steps {
+    grid-template-columns: 1fr 1fr;
+  }
+  .finding {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0 4rem;
+  }
+  .finding h3 {
+    grid-column: 1 / -1;
   }
 }
 
-/* Fingers need ~44px targets. The hero's small controls grow on touch screens only. */
-@media (pointer: coarse) {
-  .hero .icon-btn {
-    width: 44px;
-    height: 44px;
+@media (hover: hover) {
+  .suspect:not(:disabled):hover,
+  .kinds button:not([aria-pressed="true"]):hover {
+    border-color: var(--ink);
   }
-  .hero .links a {
-    padding: 13px 0;
+  .shares button:hover span {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
   }
-}
-.hero .ask,
-.hero .icon-btn {
-  transition-property: background, border-color, color, transform;
-  transition-duration: 0.2s, 0.2s, 0.2s, 160ms;
-  transition-timing-function: ease, ease, ease, var(--ease-out);
-}
-.hero .ask:active,
-.hero .icon-btn:active {
-  transform: scale(0.95);
 }
 
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
-  .swap,
-  .page-in {
-    animation: none;
-  }
-  .bar-fill,
-  .spec-bar,
-  [data-anim] > .tab-overlay {
-    transition: none;
-  }
-}
-
-/* jargon terms (Term.tsx): a dotted underline that opens a definition card */
-.term {
-  display: inline;
-  padding: 0;
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: 0;
-  cursor: help;
-  text-decoration: underline dotted;
-  text-decoration-color: var(--dim);
-  text-underline-offset: 3px;
-  -webkit-user-select: text;
-  user-select: text;
-}
-.term-pop {
-  position: fixed;
-  inset: auto 16px calc(16px + env(safe-area-inset-bottom, 0px));
-  margin: 0 auto;
-  max-width: 380px;
-  padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--bg-2);
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 400;
-  line-height: 1.55;
-  text-align: left;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 200ms var(--ease-out),
-    transform 200ms var(--ease-out),
-    overlay 200ms allow-discrete,
-    display 200ms allow-discrete;
-}
-@starting-style {
-  .term-pop:popover-open {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-.term-pop:not(:popover-open) {
-  opacity: 0;
-  transform: translateY(8px);
-}
-@media (prefers-reduced-motion: reduce) {
-  .term-pop {
+  .pattern rect {
     transition: none;
   }
 }

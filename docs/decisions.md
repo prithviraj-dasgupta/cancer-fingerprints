@@ -287,3 +287,15 @@ pre-specified primary analysis or number changes.
   Vercel, Inc.), credited in `web/src/components/prism/`. Without WebGL2 the page falls back to a
   2D light drawing; with reduced motion it does not animate on its own.
 - *Where:* `web/src/components/PrismHero.tsx`, `web/src/components/prism/`.
+
+### D12. Plain-English home page (requested by Prithviraj, 2026-12-29; replaces D11)
+- Visitors without a science background found the site hard to follow. The home page is rebuilt around
+  doing rather than reading: damage some DNA, match real tumours to a cause, then browse. Technical
+  names and the validation charts move to `/how`. The prism, three.js and Tailwind are removed.
+- Black on white; the only colours stand for damage. Everyday cause names are in
+  `web/src/lib/causes.ts`, for Prithviraj to review.
+- The average patterns shown for smoke, sunlight, broken repair and ageing are means of clear-cut TCGA
+  tumours, so the site still contains no COSMIC signature matrix (D1).
+- The never-smoker puzzle uses an APOBEC-led tumour because it is clear, not because it is typical;
+  `/how` says so.
+- *Where:* `web/`.

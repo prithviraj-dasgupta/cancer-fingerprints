@@ -5,13 +5,13 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Cancer Fingerprints",
     short_name: "Fingerprints",
-    description: "See which causes a real tumour's mutation patterns are consistent with. Education and research only.",
+    description: "See what damaged the DNA in real tumours. For learning only.",
     start_url: "/",
     scope: "/",
     display: "standalone",
     orientation: "portrait",
-    background_color: "#151517",
-    theme_color: "#151517",
+    background_color: "#ffffff",
+    theme_color: "#ffffff",
     categories: ["education", "science"],
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png" },

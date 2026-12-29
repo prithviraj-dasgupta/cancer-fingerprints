@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
 import gallery from "../../public/gallery.json";
 import parity from "./__fixtures__/report_parity.json";
-import { LAYMAN, percentileBelow, round5, roundHalfEven, summarise } from "./summary";
+import { CAUSES } from "./causes";
+import { round5, roundHalfEven, summarise } from "./summary";
 import type { Gallery } from "./types";
 
 const g = gallery as unknown as Gallery;
@@ -63,14 +64,7 @@ describe("gallery data", () => {
     }
   });
   it("has a plain-English line for every group", () => {
-    for (const k of g.groupOrder) expect(LAYMAN[k]).toBeTruthy();
-  });
-});
-
-describe("percentileBelow", () => {
-  it("counts strictly lower values", () => {
-    expect(percentileBelow([1, 2, 3, 4], 3)).toBe(0.5);
-    expect(percentileBelow([], 3)).toBe(0);
+    for (const k of g.groupOrder) expect(CAUSES[k]?.says).toBeTruthy();
   });
 });
 

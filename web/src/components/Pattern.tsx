@@ -1,0 +1,54 @@
+/**
+ * A tumour's pattern: 96 bars, one for each kind of letter change. With `mirror`, a suspect's bars hang
+ * underneath, so a match looks like a reflection in water. Bars are scaled, so changes glide.
+ */
+export function Pattern({
+  bars,
+  mirror,
+  colour,
+  label,
+  className = "",
+}: {
+  bars: number[];
+  mirror?: number[] | null;
+  colour?: string;
+  /** leave empty for a decorative copy whose meaning is in the text beside it */
+  label: string;
+  className?: string;
+}) {
+  const top = Math.max(...bars);
+  const under = mirror ? Math.max(...mirror) : 1;
+  const two = mirror !== undefined;
+  const H = 100;
+  return (
+    <svg
+      viewBox={`0 0 960 ${two ? 2 * H + 4 : H}`}
+      preserveAspectRatio="none"
+      {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}
+      className={`pattern ${className}`}
+    >
+      {bars.map((v, i) => (
+        <g key={i}>
+          <rect
+            x={i * 10 + 1}
+            y={0}
+            width={8}
+            height={H}
+            style={{ transform: `scaleY(${v / top})`, transformOrigin: `0 ${H}px` }}
+            fill="currentColor"
+          />
+          {two && (
+            <rect
+              x={i * 10 + 1}
+              y={H + 4}
+              width={8}
+              height={H}
+              style={{ transform: `scaleY(${mirror ? mirror[i] / under : 0})`, transformOrigin: `0 ${H + 4}px` }}
+              fill={colour ?? "transparent"}
+            />
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}

@@ -3,9 +3,11 @@
 A plain-English explorer for the mutational-signature results in this repository, built with
 Next.js. It is for education and research only.
 
-**What it shows.** 1,903 real TCGA tumours (lung, skin melanoma, colorectal) with their
-precomputed signature results, each drawn as a 96-channel mutation profile and explained in
-plain, hedged English ("consistent with", never "caused by"), plus the three validation checks.
+**What it shows.** The home page is written for people with no science background. You damage some
+DNA (smoke, sunlight, getting older) and see which letters change, match four real tumours to their
+likely cause by eye, compare smokers with never-smokers, then look through 1,641 real TCGA tumours.
+Wording is always hedged ("matches", never "caused by"). `/how` has the method, the three
+validation checks, the limits and what on the home page is a drawing.
 
 **What it deliberately does not do.** It cannot analyse an uploaded tumour, and it contains **no
 COSMIC signature matrix**. COSMIC's terms do not allow its data on a free public site
@@ -19,19 +21,21 @@ fails if a reference matrix is ever added to the gallery file.
 cd web
 npm ci
 npm run dev        # http://localhost:3000
-npm test           # 58 tests, including parity with the Python report and the prism optics
+npm test           # includes parity with the Python report
 npm run build
 ```
 
-## The prism hero
+## The fingerprint
 
-The top of the page is a real-time 3D glass prism that splits a white beam into a rainbow, a picture
-of what the method does (one mutation profile split into its likely causes). The light is 2D ray
-tracing with real refraction and dispersion (`src/components/prism/optics.ts`, unit tested); the glass
-is three.js (`src/components/prism/glass.ts`). The design is modelled on the prism background in
-[vercel-labs/vgpu](https://github.com/vercel-labs/vgpu) (MIT License, Copyright (c) Vercel, Inc.).
-Without WebGL2 it falls back to a flat 2D drawing; with "reduce motion" switched on it only moves
-when you move the mouse.
+The fingerprint is drawn from about 1,000 DNA letters on a canvas (`src/components/Print.tsx`). Its
+ridges come from `scripts/make_print.py`, a standard ridge-direction model, and are not data. The
+colours are: each one covers exactly that cause's share of the letters (`paint` in
+`src/lib/damage.ts`, unit tested).
+
+The damage buttons and the game's suspects use average patterns of clear-cut TCGA tumours, computed
+from the gallery at build time (`src/lib/references.ts`), not COSMIC's reference signatures.
+`damage.test.ts` checks that the simulated swaps match the text on the page and that every puzzle
+has one clearly best answer.
 
 ## Rebuild the data
 
