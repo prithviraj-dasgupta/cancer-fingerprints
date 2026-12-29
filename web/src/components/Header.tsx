@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { Logo } from "./Logo";
+import { TourButton } from "./Tour";
 
-export function Header() {
+export function Header({ tour = false }: { tour?: boolean }) {
   return (
     <header className="top wrap">
       <Link href="/" className="brand">
@@ -9,6 +10,7 @@ export function Header() {
         Cancer Fingerprints
       </Link>
       <nav aria-label="Pages">
+        {tour && <TourButton />}
         <Link href="/how">The science</Link>
       </nav>
     </header>

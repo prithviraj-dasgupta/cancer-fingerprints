@@ -3,6 +3,7 @@ import Game from "@/components/Game";
 import { Header } from "@/components/Header";
 import Lab from "@/components/Lab";
 import { Print } from "@/components/Print";
+import Tour from "@/components/Tour";
 import Tumours from "@/components/Tumours";
 import { lungDots } from "@/lib/findings";
 import { openableCount } from "@/lib/presets";
@@ -20,7 +21,8 @@ export default function Home() {
   const { neverHigh, neverN } = lungDots(g);
   return (
     <>
-      <Header />
+      <Header tour />
+      <Tour />
       <main>
         <Lab patterns={{ tobacco, uv, background }} />
 

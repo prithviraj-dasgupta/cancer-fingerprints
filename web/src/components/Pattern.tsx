@@ -1,3 +1,7 @@
+"use client";
+
+import { useState } from "react";
+
 /**
  * A tumour's pattern: 96 bars, one for each kind of letter change. With `mirror`, a suspect's bars hang
  * underneath, so a match looks like a reflection in water. Bars are scaled, so changes glide.
@@ -16,8 +20,11 @@ export function Pattern({
   label: string;
   className?: string;
 }) {
+  // while the lower bars slide away they keep the colour and scale they had
+  const [last, setLast] = useState({ colour, under: 1 });
+  const shown = mirror ? { colour, under: Math.max(...mirror) } : last;
+  if (shown.colour !== last.colour || shown.under !== last.under) setLast(shown);
   const top = Math.max(...bars);
-  const under = mirror ? Math.max(...mirror) : 1;
   const two = mirror !== undefined;
   const H = 100;
   return (
@@ -43,8 +50,8 @@ export function Pattern({
               y={H + 4}
               width={8}
               height={H}
-              style={{ transform: `scaleY(${mirror ? mirror[i] / under : 0})`, transformOrigin: `0 ${H + 4}px` }}
-              fill={colour ?? "transparent"}
+              style={{ transform: `scaleY(${mirror ? mirror[i] / shown.under : 0})`, transformOrigin: `0 ${H + 4}px` }}
+              fill={shown.colour ?? "transparent"}
             />
           )}
         </g>

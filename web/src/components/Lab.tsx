@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { causeOf } from "@/lib/causes";
 import { damage, rng, topSwap, type Change } from "@/lib/damage";
 import type { RefKey } from "@/lib/references";
+import { listen, tell } from "@/lib/tour";
 import { Print, type PrintHandle } from "./Print";
 
 type Tool = Extract<RefKey, "tobacco" | "uv" | "background">;
@@ -39,6 +40,7 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
     changes.forEach((c) => taken.current.add(c.at));
     print.current?.hit(changes, causeOf(tool.key).colour, tool.from);
     setLast({ tool: tool.key, changes });
+    tell(tool.key);
   };
 
   const clear = () => {
@@ -48,6 +50,9 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
     setLast(null);
   };
 
+  // a replayed tour starts from healthy DNA
+  useEffect(() => listen((s) => s === "start" && clear()), []);
+
   const swap = last && topSwap(last.changes);
   return (
     <section className="lab wrap">
@@ -55,7 +60,7 @@ export default function Lab({ patterns }: { patterns: Record<Tool, number[]> }) 
         <h1>DNA remembers what damaged it.</h1>
         <div className="lab-says" aria-live="polite">
           {last && swap ? (
-            <p>
+            <p key={last.tool} className="swap">
               {SAYS[last.tool](last.changes.length, `${swap.from} to ${swap.to}`)}{" "}
               {used.length > 1 && "Same DNA, different marks. "}
               <button className="link" onClick={clear}>

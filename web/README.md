@@ -37,6 +37,12 @@ from the gallery at build time (`src/lib/references.ts`), not COSMIC's reference
 `damage.test.ts` checks that the simulated swaps match the text on the page and that every puzzle
 has one clearly best answer.
 
+## The tour
+
+On a first visit, `src/components/Tour.tsx` asks for one tap at a time (damage, compare, match a tumour).
+It never blocks the page, can be skipped or replayed, and does not start for a shared `/?t=` link. "Seen"
+is one flag in the visitor's own browser; there are no accounts.
+
 ## Rebuild the data
 
 `public/gallery.json` and the test fixtures come from the Python side, so the web app and

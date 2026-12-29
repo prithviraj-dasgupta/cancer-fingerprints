@@ -50,7 +50,7 @@ export const CAUSES: Record<string, Cause> = {
   },
   background: {
     name: "Ageing and unexplained",
-    inline: "ageing and unexplained causes",
+    inline: "ageing or unexplained causes",
     colour: "#7650d4",
     says: "Everyone's cells pick up small mistakes over a lifetime. Part of this is ordinary ageing. Part of it has no known cause.",
   },
@@ -69,6 +69,6 @@ export function verdict(groups: [string, number][]): string {
   const [first, second] = groups;
   if (first[1] >= 0.5) return `Mostly matches ${causeOf(first[0]).inline}.`;
   if (second && first[1] - second[1] < 0.1)
-    return `A mix, led by ${causeOf(first[0]).inline} and ${causeOf(second[0]).inline}.`;
+    return `A mix, led by ${causeOf(first[0]).inline}, then ${causeOf(second[0]).inline}.`;
   return `A mix. The biggest part matches ${causeOf(first[0]).inline}.`;
 }

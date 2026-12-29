@@ -134,7 +134,11 @@ function Result({
         />
       </div>
       <div className="tumour-words">
-        <h3 aria-live="polite">{verdict(s.groups)}</h3>
+        <h3 aria-live="polite">
+          <span key={t.id} className="swap">
+            {verdict(s.groups)}
+          </span>
+        </h3>
         {s.lowConfidence && (
           <p className="warn" role="note">
             <strong>This one is hard to read.</strong> The causes we check only partly explain it, so don&apos;t rely on
@@ -149,7 +153,9 @@ function Result({
                 <span>{causeOf(k).name}</span>
                 <b>{v < 0.01 ? "under 1%" : pct(v)}</b>
               </button>
-              {key === k && <p>{causeOf(k).says}</p>}
+              <div className="fold" data-open={key === k ? "" : undefined} inert={key !== k}>
+                <p>{causeOf(k).says}</p>
+              </div>
             </li>
           ))}
         </ul>

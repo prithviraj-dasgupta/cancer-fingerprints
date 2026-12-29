@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { causeOf } from "@/lib/causes";
 import { pct } from "@/lib/summary";
+import { listen, tell } from "@/lib/tour";
 import type { Case, RefKey } from "@/lib/references";
 import { Pattern } from "./Pattern";
 import { Print } from "./Print";
@@ -52,12 +53,21 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
   // Bring the answer into view and hand the keyboard on, because the button just pressed is now disabled
   useEffect(() => {
     if (!picked) return;
-    says.current?.scrollIntoView({ block: "nearest" });
+    says.current?.firstElementChild?.scrollIntoView({ block: "nearest" });
     says.current?.querySelector("button")?.focus({ preventScroll: true });
   }, [picked]);
   useEffect(() => {
     if (round > 0) count.current?.focus({ preventScroll: true });
   }, [round]);
+
+  const restart = () => {
+    setRound(0);
+    setPicked(null);
+    setWrong([]);
+    setFirst(0);
+  };
+  // a replayed tour starts the game again too
+  useEffect(() => listen((s) => s === "start" && restart()), []);
 
   const played = rounds.map((r) => r[game % r.length]);
   const over = round === rounds.length;
@@ -69,7 +79,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
 
   if (over)
     return (
-      <div className="game-over" ref={board}>
+      <div className="game-over swap" ref={board}>
         <h3 tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
           {first === rounds.length
             ? "Four out of four on your first try."
@@ -85,6 +95,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
               <Print
                 groups={c.groups}
                 lens={false}
+                instant
                 label={`${ROUND[i].organ}: ${c.groups.map(([k, v]) => `${pct(v)} ${causeOf(k).inline}`).join(", ")}`}
               />
               <strong>{ROUND[i].organ.replace(/^./, (x) => x.toUpperCase())}</strong>
@@ -99,10 +110,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
           className="button"
           onClick={() => {
             setGame(game + 1);
-            setRound(0);
-            setPicked(null);
-            setWrong([]);
-            setFirst(0);
+            restart();
             top();
           }}
         >
@@ -118,6 +126,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
 
   const pick = (p: Pick) => {
     setPicked(p);
+    tell(p === answer ? "match" : "miss");
     if (p === answer) {
       if (!wrong.length) setFirst(first + 1);
     } else setWrong([...wrong, p]);
@@ -168,9 +177,9 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
           ))}
         </div>
         <div className="game-says" aria-live="polite" ref={says}>
-          {!picked && <p>Which one has its tall bars in the same places?</p>}
+          {!picked && <p className="swap">Which one has its tall bars in the same places?</p>}
           {picked && !done && (
-            <p>
+            <p key={picked} className="swap">
               <strong>Not that one.</strong>{" "}
               {picked === "none"
                 ? "One of them does fit. Look at where the tallest bars stand."
@@ -178,7 +187,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
             </p>
           )}
           {done && (
-            <>
+            <div className="swap">
               <p>
                 <strong>{answer === "none" ? "Right, none of them fit." : "That's a match."}</strong> {solved(share)}
               </p>
@@ -193,7 +202,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
               >
                 {round + 1 === rounds.length ? "See your results" : "Next tumour"}
               </button>
-            </>
+            </div>
           )}
         </div>
       </div>
