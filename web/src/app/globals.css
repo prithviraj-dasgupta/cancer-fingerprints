@@ -358,6 +358,8 @@ h3:focus,
   }
   .tool {
     gap: 0.25rem;
+    padding: 0 0.125rem;
+    font-size: 0.9375rem;
     letter-spacing: -0.01em;
   }
   .tool i {
