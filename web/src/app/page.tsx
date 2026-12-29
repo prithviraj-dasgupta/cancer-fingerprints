@@ -28,7 +28,7 @@ export default function Home() {
 
         <section id="play" className="wrap part">
           <div className="intro">
-            <h2>Now work backwards.</h2>
+            <h2>Now work backwards</h2>
             <p>
               Here is a real tumour. We counted every changed letter in its DNA and sorted the changes into 96 kinds,
               one bar for each. Tall bars are changes that happened a lot. Which cause leaves the same pattern?
@@ -39,7 +39,7 @@ export default function Home() {
 
         <section className="night">
           <div className="wrap">
-            <h2>You don&apos;t have to smoke to get lung cancer.</h2>
+            <h2>You don&rsquo;t have to smoke to get lung cancer</h2>
             <div className="two">
               <figure>
                 <Print
@@ -52,7 +52,7 @@ export default function Home() {
                   label={`Fingerprint with ${pct(lung.median1)} of its letters coloured for smoke`}
                 />
                 <figcaption>
-                  <b>{pct(lung.median1)}</b> matches smoke in the typical smoker&apos;s lung tumour
+                  <b>{pct(lung.median1)}</b> matches smoke in the typical smoker&rsquo;s lung tumour
                 </figcaption>
               </figure>
               <figure>
@@ -75,8 +75,8 @@ export default function Home() {
                   smoked fewer than 100 cigarettes in their life.
                 </p>
                 <p>
-                  The split isn&apos;t perfect. {neverHigh} of the {neverN} non-smokers&apos; tumours here still carry a
-                  fair amount of the smoke pattern, and this project can&apos;t say why.
+                  The split isn&rsquo;t perfect. {neverHigh} of the {neverN} non-smokers&rsquo; tumours here still carry a
+                  fair amount of the smoke pattern, and this project can&rsquo;t say why.
                 </p>
               </div>
             </div>
@@ -85,7 +85,7 @@ export default function Home() {
 
         <section id="explore" className="wrap part">
           <div className="intro">
-            <h2>Look at a real tumour.</h2>
+            <h2>Look at a real tumour</h2>
             <p>
               There are {openableCount(g).toLocaleString("en-GB")} here. Each one came from a real person whose tumour
               was studied for cancer research. The colours show how much of its damage matches each cause.
@@ -94,19 +94,24 @@ export default function Home() {
           <Tumours />
         </section>
 
-        <section className="wrap part limits">
-          <h2>What this can&apos;t tell you</h2>
+        <section className="wrap part limits split">
+          <h2>What this can&rsquo;t tell you</h2>
           <ul>
             <li>
-              <b>Why one person got cancer.</b> A match means the damage looks like the kind smoke or sunlight leaves.
-              It isn&apos;t proof.
+              <b>Why one person got cancer</b>
+              <span>
+                A match means the damage looks like the kind smoke or sunlight leaves. It isn&rsquo;t proof.
+              </span>
             </li>
             <li>
-              <b>Everything.</b> Some patterns turn up again and again, and nobody knows yet what makes them.
+              <b>Everything</b>
+              <span>Some patterns turn up again and again, and nobody knows yet what makes them.</span>
             </li>
             <li>
-              <b>Anything about you.</b> This isn&apos;t a medical test. If you&apos;re worried about your health, talk
-              to a doctor.
+              <b>Anything about you</b>
+              <span>
+                This isn&rsquo;t a medical test. If you&rsquo;re worried about your health, talk to a doctor.
+              </span>
             </li>
           </ul>
         </section>

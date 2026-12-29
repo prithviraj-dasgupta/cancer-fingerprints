@@ -84,7 +84,7 @@ export default function Tumours() {
           </button>
         ))}
       </div>
-      {failed && <p role="alert">The tumours didn&apos;t load. Check your connection and refresh the page.</p>}
+      {failed && <p role="alert">The tumours didn&rsquo;t load. Check your connection and refresh the page.</p>}
       {!failed && !(g && t) && <p className="tumour-wait">Loading the tumours…</p>}
       {g && t && <Result t={t} g={g} source={source} pool={poolOf(presetOf(preset), g).length} onAnother={another} />}
     </div>
@@ -130,7 +130,7 @@ function Result({
         <Print
           groups={s.groups}
           focus={key}
-          label={`This tumour's fingerprint: ${shown.map(([k, v]) => `${pct(v)} ${causeOf(k).inline}`).join(", ")}`}
+          label={`This tumour’s fingerprint: ${shown.map(([k, v]) => `${pct(v)} ${causeOf(k).inline}`).join(", ")}`}
         />
       </div>
       <div className="tumour-words">
@@ -141,7 +141,7 @@ function Result({
         </h3>
         {s.lowConfidence && (
           <p className="warn" role="note">
-            <strong>This one is hard to read.</strong> The causes we check only partly explain it, so don&apos;t rely on
+            <strong>This one is hard to read.</strong> The causes we check only partly explain it, so don&rsquo;t rely on
             these numbers.
           </p>
         )}
@@ -162,10 +162,10 @@ function Result({
         <p className="quiet">
           Tap a cause to see what it means and where it is in the print.{" "}
           {source === "example" &&
-            `We picked this tumour because it's a clear example. There are ${pool} of this kind.`}
+            `We picked this tumour because it’s a clear example. There are ${pool} of this kind.`}
           {source === "random" && `Picked at random from ${pool} of this kind.`}
           {source === "shared" && "This is the tumour from your link."}
-          {source === "missing" && "The tumour in your link isn't in this collection, so here is a clear example."}
+          {source === "missing" && "The tumour in your link isn’t in this collection, so here is a clear example."}
         </p>
         <div className="row">
           <button className="button" onClick={onAnother}>
@@ -183,7 +183,7 @@ function Result({
         )}
         <details className="nerd">
           <summary>The scientific details</summary>
-          <Pattern bars={pattern} label="This tumour's 96-channel mutation profile" />
+          <Pattern bars={pattern} label="This tumour’s 96-channel mutation profile" />
           <p>
             {g.cohorts[t.c].label}, TCGA case {t.id}, {t.type.toLowerCase()}. {t.n.toLocaleString("en-GB")} mutations
             used. Fit (cosine similarity) {t.cos.toFixed(2)}; anything under 0.90 gets the warning above.

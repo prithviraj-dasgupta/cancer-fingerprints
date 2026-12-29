@@ -31,7 +31,7 @@ const ROUND: { answer: Pick; organ: string; solved: (share: (k: string) => strin
     answer: "mmr",
     organ: "bowel cancer",
     solved: (s) =>
-      `This was a bowel cancer. ${s("mmr")} of its changes match broken DNA repair: the cell's own spell-checker had stopped working.`,
+      `This was a bowel cancer. ${s("mmr")} of its changes match broken DNA repair: the cell’s own spell-checker had stopped working.`,
   },
   {
     answer: "none",
@@ -106,8 +106,8 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
       <div className="game-over swap" ref={board}>
         <h3 tabIndex={-1} ref={(el) => el?.focus({ preventScroll: true })}>
           {first === rounds.length
-            ? "Four out of four on your first try."
-            : `All four solved, ${first === 0 ? "none" : first} on the first try.`}
+            ? "Four out of four on your first try"
+            : `All four solved, ${first === 0 ? "none" : first} on the first try`}
         </h3>
         {theirs !== null && (
           <p>
@@ -115,7 +115,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
               {first > theirs
                 ? `You beat your friend, who got ${theirs}.`
                 : first === theirs
-                  ? "That's a draw with your friend."
+                  ? "That’s a draw with your friend."
                   : `Your friend got ${theirs}, so they win this one.`}
             </strong>
           </p>
@@ -190,8 +190,8 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
             band={band}
             label={
               mirrorKey
-                ? `The tumour's pattern above, and the pattern of ${causeOf(mirrorKey).inline} hanging below it`
-                : "The tumour's pattern as 96 bars"
+                ? `The tumour’s pattern above, and the pattern of ${causeOf(mirrorKey).inline} hanging below it`
+                : "The tumour’s pattern as 96 bars"
             }
           />
           {band && (
@@ -204,7 +204,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
           {mirrorKey ? (
             <>
               Top: the tumour. Below: <i style={{ background: causeOf(mirrorKey).colour }} />
-              {causeOf(mirrorKey).inline}.
+              {causeOf(mirrorKey).inline}
             </>
           ) : (
             "Pick a suspect. Its pattern will hang here."
@@ -212,7 +212,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
         </p>
       </div>
       <div className="game-side">
-        <div className="suspects" data-warm-up={warmUp ? "" : undefined} role="group" aria-label="What damaged this tumour's DNA?">
+        <div className="suspects" data-warm-up={warmUp ? "" : undefined} role="group" aria-label="What damaged this tumour’s DNA?">
           {(warmUp ? WARM_UP : SUSPECTS).map((p) => (
             <button
               key={p}
@@ -231,7 +231,7 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
           {!picked && (
             <p key={round} className="swap">
               {warmUp
-                ? "The grey band marks this tumour's tall bars. Which cause has its tall bars there too?"
+                ? "The grey band marks this tumour’s tall bars. Which cause has its tall bars there too?"
                 : "Which one has its tall bars in the same places?"}
             </p>
           )}
@@ -242,13 +242,13 @@ export default function Game({ refs, rounds }: { refs: Record<Suspect, number[]>
                 ? "The tallest smoke bars stand on the left, outside the grey band."
                 : picked === "none"
                   ? "One of them does fit. Look at where the tallest bars stand."
-                  : "A match looks like a reflection. Here the tall bars don't line up."}
+                  : "A match looks like a reflection. Here the tall bars don’t line up."}
             </p>
           )}
           {done && (
             <div className="swap">
               <p>
-                <strong>{answer === "none" ? "Right, none of them fit." : "That's a match."}</strong> {solved(share)}
+                <strong>{answer === "none" ? "Right, none of them fit." : "That’s a match."}</strong> {solved(share)}
               </p>
               <button
                 className="button"

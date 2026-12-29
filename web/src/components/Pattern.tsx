@@ -38,7 +38,15 @@ export function Pattern({
       className={`pattern ${className}`}
     >
       {band && (
-        <rect x={band[0] * 10 - 4} y={0} width={(band[1] - band[0]) * 10 + 18} height="100%" className="band" />
+        <rect
+          x={band[0] * 10 - 4}
+          y={0}
+          width={(band[1] - band[0]) * 10 + 18}
+          height="100%"
+          className="band"
+          // it reaches down only once there is a pattern below to compare
+          style={{ transform: `scaleY(${two && !mirror ? 0.49 : 1})` }}
+        />
       )}
       {bars.map((v, i) => (
         <g key={i}>

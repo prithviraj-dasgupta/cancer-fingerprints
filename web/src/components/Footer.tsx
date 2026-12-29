@@ -6,7 +6,7 @@ export function Footer() {
     <footer className="foot wrap">
       <p>
         Made by Prithviraj Dasgupta, MSc Cancer Biology &amp; Therapeutics. For learning only. It is not a medical test,
-        and it can&apos;t tell you anything about your own health.
+        and it can&rsquo;t tell you anything about your own health.
       </p>
       <nav aria-label="More">
         <Link href="/how">The science</Link>
