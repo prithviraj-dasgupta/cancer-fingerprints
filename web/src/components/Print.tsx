@@ -280,7 +280,14 @@ export function Print({
       wake.current();
     });
 
+    // when the page scrolls under a resting mouse, some browsers send a move from the same spot: ignore it
+    let last = "";
+    const spot = (e: PointerEvent) => `${e.clientX} ${e.clientY}`;
+    const note = (e: PointerEvent) => {
+      last = spot(e);
+    };
     const move = (e: PointerEvent) => {
+      if (e.type === "pointermove" && e.pointerType === "mouse" && spot(e) === last) return;
       const r = el.getBoundingClientRect();
       glass.toX = (e.clientX - r.left) / unit - 1;
       glass.toY = (e.clientY - r.top) / unit - 1;
@@ -296,6 +303,8 @@ export function Print({
       wake.current();
     };
     if (lens) {
+      // on the window, so it runs after the print's own listeners
+      for (const type of ["pointerdown", "pointermove"] as const) addEventListener(type, note);
       el.addEventListener("pointerdown", move);
       el.addEventListener("pointermove", move);
       for (const type of ["pointerleave", "pointercancel"] as const) el.addEventListener(type, leave);
@@ -305,6 +314,7 @@ export function Print({
       io.disconnect();
       cancelAnimationFrame(frame);
       wake.current = () => {};
+      for (const type of ["pointerdown", "pointermove"] as const) removeEventListener(type, note);
       el.removeEventListener("pointerdown", move);
       el.removeEventListener("pointermove", move);
       for (const type of ["pointerleave", "pointercancel"] as const) el.removeEventListener(type, leave);
