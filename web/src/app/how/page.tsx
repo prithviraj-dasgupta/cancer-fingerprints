@@ -4,7 +4,7 @@ import Findings from "@/components/Findings";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import type { Gallery } from "@/lib/types";
-import { REPO } from "@/lib/ui";
+import { CDC, CRUK, NCI, NG, REPO } from "@/lib/ui";
 import gallery from "../../../public/gallery.json";
 
 const g = gallery as unknown as Gallery;
@@ -139,6 +139,15 @@ export default function How() {
             <li>
               Signatures: COSMIC v3.4. Sondka et al. 2024, Nucleic Acids Research 52:D1210. Alexandrov et al. 2020, Nature
               578:94.
+            </li>
+            <li>
+              Health facts on the home page: how damage leads to cancer, <a href={NCI}>US National Cancer Institute</a>.
+              Lung cancer in people who never smoked, <a href={CDC}>CDC</a>. Broken DNA repair and treatment,{" "}
+              <a href={CRUK}>Cancer Research UK</a>.
+            </li>
+            <li>
+              Aristolochic acid in liver cancer:{" "}
+              <a href={NG}>Ng et al. 2017, Science Translational Medicine 9:eaan6446</a>. That is a separate study. Liver cancer isn&rsquo;t in this collection.
             </li>
             <li>Code: MIT licence.</li>
           </ul>
