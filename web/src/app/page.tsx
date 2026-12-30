@@ -1,5 +1,6 @@
 import { Footer } from "@/components/Footer";
 import Game from "@/components/Game";
+import { Growth } from "@/components/Growth";
 import { Header } from "@/components/Header";
 import Lab from "@/components/Lab";
 import { Print } from "@/components/Print";
@@ -27,16 +28,21 @@ export default function Home() {
         <Lab patterns={{ tobacco, uv, background }} />
 
         <section id="play" className="wrap part">
-          <div className="intro">
-            <h2>Now work backwards</h2>
-            <p>
-              When damage builds up in the wrong places, a cell can start to grow out of control. That is how a tumour
-              begins.
-            </p>
-            <p>
-              Here is a real one. We counted every changed letter in its DNA and sorted the changes into 96 kinds, one
-              bar for each. Tall bars are changes that happened a lot. Which cause leaves the same pattern?
-            </p>
+          <div className="begin">
+            <div className="intro">
+              <h2>Now work backwards</h2>
+              <p>
+                When damage builds up in the wrong places, a cell can start to grow out of control. That is how a tumour
+                begins.
+              </p>
+            </div>
+            <Growth />
+            <div className="intro">
+              <p>
+                Here is a real one. We counted every changed letter in its DNA and sorted the changes into 96 kinds, one
+                bar for each. Tall bars are changes that happened a lot. Which cause leaves the same pattern?
+              </p>
+            </div>
           </div>
           <Game refs={{ tobacco, uv, mmr }} rounds={cases(g)} />
         </section>
