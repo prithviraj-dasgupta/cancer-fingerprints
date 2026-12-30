@@ -302,4 +302,6 @@ pre-specified primary analysis or number changes.
 - Added 2026-12-30: how damage starts a tumour, other known causes of lung cancer in people who never
   smoked, and why scientists read these patterns. Sources (NCI, CDC, Cancer Research UK, Ng et al. 2017)
   are listed on `/how`. The site says it can't pick out those other causes itself. For Prithviraj to review.
+- Added 2026-12-30: a drawing of one damaged cell copying itself into a tumour (`web/src/lib/growth.ts`). It
+  isn't based on data; `/how` says it is simplified and sped up.
 - *Where:* `web/`.

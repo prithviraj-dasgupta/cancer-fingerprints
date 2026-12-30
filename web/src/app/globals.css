@@ -182,6 +182,9 @@ h3:focus,
   color: var(--ink);
   font-weight: 500;
 }
+.card-top span {
+  flex: none;
+}
 
 /* first Tab stop, for keyboards and screen readers */
 .skip {
@@ -371,7 +374,40 @@ h3:focus,
   }
 }
 
-/* 2. the matching game */
+/* 2. how a tumour begins, then the matching game */
+.begin {
+  display: grid;
+  gap: 1.5rem;
+}
+.growth + .intro p {
+  margin-top: 0;
+}
+.growth canvas {
+  display: block;
+  width: 100%;
+  aspect-ratio: 44 / 25;
+}
+.growth figcaption {
+  padding: 0.75rem;
+  border-top: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.4;
+}
+@media (min-width: 56rem) {
+  .begin {
+    grid-template: "words drawing" 1fr "ask drawing" auto / 1fr 26rem;
+    gap: 1.25rem 4rem;
+    align-items: end;
+  }
+  .growth {
+    grid-area: drawing;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .growth button {
+    display: none;
+  }
+}
 .intro {
   max-width: 44rem;
 }

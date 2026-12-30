@@ -105,6 +105,10 @@ export default function How() {
               colours sit means nothing.
             </li>
             <li>
+              <b>The growing tumour is a drawing.</b> It is simplified and sped up. Real tumours usually take years to
+              grow and hold far more cells, and their cells pick up new damage along the way.
+            </li>
+            <li>
               <b>The damage buttons are a simulation.</b> The mix of swaps follows the average of clear-cut real tumours.
               The number of changes is made up.
             </li>
