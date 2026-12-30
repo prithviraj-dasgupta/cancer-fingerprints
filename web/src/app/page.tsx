@@ -10,7 +10,7 @@ import { openableCount } from "@/lib/presets";
 import { cases, references } from "@/lib/references";
 import { pct } from "@/lib/summary";
 import type { Gallery } from "@/lib/types";
-import { CDC } from "@/lib/ui";
+import { CDC, CRUK, NG } from "@/lib/ui";
 import gallery from "../../public/gallery.json";
 
 const g = gallery as unknown as Gallery;
@@ -30,8 +30,12 @@ export default function Home() {
           <div className="intro">
             <h2>Now work backwards</h2>
             <p>
-              Here is a real tumour. We counted every changed letter in its DNA and sorted the changes into 96 kinds,
-              one bar for each. Tall bars are changes that happened a lot. Which cause leaves the same pattern?
+              When damage builds up in the wrong places, a cell can start to grow out of control. That is how a tumour
+              begins.
+            </p>
+            <p>
+              Here is a real one. We counted every changed letter in its DNA and sorted the changes into 96 kinds, one
+              bar for each. Tall bars are changes that happened a lot. Which cause leaves the same pattern?
             </p>
           </div>
           <Game refs={{ tobacco, uv, mmr }} rounds={cases(g)} />
@@ -75,6 +79,10 @@ export default function Home() {
                   smoked fewer than 100 cigarettes in their life.
                 </p>
                 <p>
+                  Other known causes include other people&rsquo;s smoke, air pollution, asbestos and radon, a natural
+                  gas that can build up in homes. This site can&rsquo;t pick those out.
+                </p>
+                <p>
                   The split isn&rsquo;t perfect. {neverHigh} of the {neverN} non-smokers&rsquo; tumours here still carry a
                   fair amount of the smoke pattern, and this project can&rsquo;t say why.
                 </p>
@@ -88,10 +96,31 @@ export default function Home() {
             <h2>Look at a real tumour</h2>
             <p>
               There are {openableCount(g).toLocaleString("en-GB")} here. Each one came from a real person whose tumour
-              was studied for cancer research. The colours show how much of its damage matches each cause.
+              was studied for cancer research. Their names aren&rsquo;t in the data. The colours show how much of its damage matches each cause.
             </p>
           </div>
           <Tumours />
+        </section>
+
+        <section className="wrap part limits">
+          <h2>Why scientists read DNA damage</h2>
+          <ul>
+            <li>
+              <b>To find hidden causes</b>
+              <p>
+                A 2017 study read the DNA of 98 liver cancers from Taiwan. <a href={NG}>78% carried the mark</a> of
+                aristolochic acid, a poison found in some herbal medicines. Clues like that show people what to avoid.
+              </p>
+            </li>
+            <li>
+              <b>To help choose a treatment</b>
+              <p>
+                Doctors can <a href={CRUK}>test some bowel cancers for broken DNA repair</a>. If they find it, drugs
+                that help the immune system attack the cancer may be an option. They use hospital tests for this, not
+                this site.
+              </p>
+            </li>
+          </ul>
         </section>
 
         <section className="wrap part limits">

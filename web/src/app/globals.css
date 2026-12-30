@@ -908,9 +908,27 @@ h3:focus,
     left: max(var(--gap), calc((100vw - 82rem) / 2 + var(--gap)));
     width: 27rem;
   }
+  /* during the game the free space is on the right, under the suspects */
+  .tour[data-step="3"],
+  .tour[data-step="4"] {
+    right: max(var(--gap), calc((100vw - 82rem) / 2 + var(--gap)));
+    left: auto;
+  }
+  .tour[data-step="3"]:not([data-leaving]),
+  .tour[data-step="4"]:not([data-leaving]) {
+    animation-name: tour-in-game;
+  }
+}
+@keyframes tour-in-game {
+  from {
+    transform: translateY(calc(100% + 2rem));
+  }
 }
 
 /* 5. limits, science page, footer */
+.limits + .limits {
+  padding-top: 0;
+}
 .limits ul {
   margin-top: 2rem;
 }

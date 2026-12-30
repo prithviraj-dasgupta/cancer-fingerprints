@@ -299,4 +299,7 @@ pre-specified primary analysis or number changes.
   tumours, so the site still contains no COSMIC signature matrix (D1).
 - The never-smoker puzzle uses an APOBEC-led tumour because it is clear, not because it is typical;
   `/how` says so.
+- Added 2026-12-30: how damage starts a tumour, other known causes of lung cancer in people who never
+  smoked, and why scientists read these patterns. Sources (NCI, CDC, Cancer Research UK, Ng et al. 2017)
+  are listed on `/how`. The site says it can't pick out those other causes itself. For Prithviraj to review.
 - *Where:* `web/`.
